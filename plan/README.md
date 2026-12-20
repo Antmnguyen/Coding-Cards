@@ -43,7 +43,7 @@ Files refer to each other by bare name (`CARD_RULES.md`, `future.md`). Use this 
 | `1-check-the-build.md` | Build the website and test it on your machine |
 | `2-vercel-setup.md` | One-time: account and login |
 | `3-deploy.md` | Upload the site. Repeat for every release |
-| `4-visitor-count.md` | Optional: turn on GoatCounter |
+| `4-visitor-count.md` | How visitors are counted |
 | `5-after-it-is-live.md` | Add the URL to the README, move your exe progress over |
 | `UPDATE.md` | Releasing the Windows exe on GitHub |
 

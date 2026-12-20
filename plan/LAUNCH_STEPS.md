@@ -3,7 +3,7 @@
 Everything to get codingcards online, start to finish, in one file. Do it top to bottom.
 
 Run every command from the project folder (the one with `package.json`).
-`<name>` is the site name you pick in step 3. `<code>` is the GoatCounter code you pick in step 4.
+`<name>` is the site name you pick in step 3.
 
 More detail on any step is in `plan/publish/`.
 
@@ -57,25 +57,22 @@ It prints the live address, normally `https://<name>.vercel.app`. If the name wa
 
 Do this before posting the link, so day one is counted.
 
-1. Go to <https://www.goatcounter.com/signup>.
-2. Pick a code. Your dashboard will be at `https://<code>.goatcounter.com`.
-3. For site domain, enter `<name>.vercel.app`. Finish signing up and confirm the email.
-4. Open `build.mjs`, find `const GOATCOUNTER = "";` near the top, and put your code in the quotes.
-5. Upload again:
+1. Run this from the `dist-web` folder, or open the project on <https://vercel.com/dashboard> and enable **Analytics**:
 
    ```
-   npm run build:web
-   npm run deploy:web
+   npx vercel project web-analytics
    ```
 
-6. In the GoatCounter dashboard: **Settings** → **Ignore IPs** → add your own IP, so your testing is not counted.
+2. Deploy again: `npm run build:web`, then `npm run deploy:web`.
+
+The numbers are in the project's **Analytics** tab on Vercel.
 
 ## 5. Check the live site
 
 1. Open `https://<name>.vercel.app` in a **private window with no ad blocker**.
 2. Footer reaches `python ready`. Answer a card. Reload. Progress is still there.
 3. Press `F12` → **Console**. No red errors.
-4. Open `https://<code>.goatcounter.com`. Your visit shows up within a minute or so. (If you added your IP in step 4, check from your phone's data connection instead.)
+4. Open the project's **Analytics** tab on Vercel. Your visit shows up after a short while.
 5. In the terminal:
 
    ```
@@ -83,8 +80,6 @@ Do this before posting the link, so day one is counted.
    ```
 
    The output includes `content-security-policy`, `x-content-type-options`, `referrer-policy` and `permissions-policy`.
-
-If the Console shows a `Content Security Policy` error mentioning `gc.zgo.at` or `goatcounter.com`, the counter is being blocked. See `plan/publish/4-visitor-count.md`.
 
 ## 6. Move your own progress over (optional)
 

@@ -7,6 +7,10 @@ const target = process.argv[2] ?? "desktop";
 if (target !== "desktop" && target !== "web") throw new Error(`unknown build target "${target}"`);
 const web = target === "web";
 
+// Vercel Web Analytics on the website. The script comes from the site's own address, so the policy below
+// already allows it. It only exists on Vercel, and only once Analytics is enabled for the project there.
+const VERCEL_ANALYTICS = true;
+
 // GoatCounter on the website, for a count of unique visitors. Put the site code here to turn it on:
 // the first part of the address GoatCounter gives you, so "mycards" for mycards.goatcounter.com. Empty is off.
 const GOATCOUNTER = "";
@@ -87,10 +91,11 @@ if (web) {
   const html = await readFile(`${out}/index.html`, "utf8");
   const tag = /(http-equiv="Content-Security-Policy"\s+content=")[^"]*(")/;
   if (!tag.test(html)) throw new Error("index.html has no Content-Security-Policy meta tag to rewrite");
-  const counter = goat
-    ? `    <script data-goatcounter="${goat}/count" async src="${GOATCOUNTER_SCRIPT}/count.js"></script>\n  </body>`
-    : "  </body>";
-  await writeFile(`${out}/index.html`, html.replace(tag, `$1${policy}$2`).replace("  </body>", counter));
+  const counters = [
+    ...(VERCEL_ANALYTICS ? ['<script defer src="/_vercel/insights/script.js"></script>'] : []),
+    ...(goat ? [`<script data-goatcounter="${goat}/count" async src="${GOATCOUNTER_SCRIPT}/count.js"></script>`] : []),
+  ].map((script) => `    ${script}\n`);
+  await writeFile(`${out}/index.html`, html.replace(tag, `$1${policy}$2`).replace("  </body>", `${counters.join("")}  </body>`));
 
   // vercel.json is read by Vercel. frame-ancestors only works as a header.
   const headers = {

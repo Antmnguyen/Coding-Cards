@@ -1,12 +1,12 @@
 # Step 4: visitor count (optional, once)
 
-GoatCounter is built in, and off until you turn it on. It counts unique visitors and page views, sets no cookies, and needs its own free account. The site must already be live (step 3).
+The site uses **Vercel Web Analytics**: no cookies, no extra account. The script is added by `VERCEL_ANALYTICS` in `build.mjs`, and works once Analytics is enabled for the project (`plan/LAUNCH_STEPS.md`, step 4). The numbers are in the project's **Analytics** tab. The free plan only shows recent history, so write the totals down every month.
 
-Leave it off and the site makes no request to any other domain at all.
+GoatCounter, below, is a second option that is off. It keeps older numbers, but needs its own free account.
 
 Do this **before** you post the link anywhere. Visits that happen before the counter is on are never counted.
 
-## GoatCounter (unique visitors)
+## GoatCounter (optional, off)
 
 There is nothing to keep updated. GoatCounter hosts the script and the dashboard; your side is one line in `build.mjs`.
 
@@ -67,4 +67,4 @@ In the GoatCounter dashboard, under **Settings**:
 
 ## Turning it off
 
-Set `GOATCOUNTER` back to `""` and deploy again.
+Set `VERCEL_ANALYTICS` to `false`, or `GOATCOUNTER` back to `""`, and deploy again.
