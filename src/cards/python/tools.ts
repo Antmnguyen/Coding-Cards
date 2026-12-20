@@ -6,7 +6,7 @@ const IT = (names: string) => `from itertools import ${names}`;
 export const bisects = topic("python", "bisect", [
   skill("bisect-basic", 2, { explain: "bisect does binary search on a list that is already sorted; _left lands before equal items, _right after them." }, [
     v("import-and-search", "`a` is a sorted list. Get the leftmost index where `x` could be inserted to keep it sorted. Include the import.", "a = [1, 3, 3, 5]\nx = 3", "gives 1", BI + "\nbisect.bisect_left(a, x)", "_ == 1"),
-    v("left", "The `bisect` module is imported and `a` is a sorted list. Get the leftmost index where `x` could be inserted to keep it sorted.", BI + "\na = [1, 3, 3, 5]\nx = 3", "gives 1", "bisect.bisect_left(a, x)", "_ == 1"),
+    v("left", "The `bisect` module is imported and `a` is a sorted list. Get the leftmost index where `x` could be inserted to keep it sorted.", BI + "\na = [2, 4, 4, 8]\nx = 4", "gives 1", "bisect.bisect_left(a, x)", "_ == 1"),
     v("right", "The `bisect` module is imported and `a` is a sorted list. Get the rightmost index where `x` could be inserted to keep it sorted, after any equal items.", BI + "\na = [1, 3, 3, 5]\nx = 3", "gives 3", "bisect.bisect_right(a, x)", "_ == 3", {
       accepted: ["bisect.bisect(a, x)"],
     }),

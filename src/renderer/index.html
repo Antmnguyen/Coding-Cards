@@ -2,15 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; font-src 'self'"
     />
     <title>codingcards</title>
+    <meta name="description" content="Python syntax flashcards for coding interviews. Read a short prompt, type the code, and it runs in your browser. Free, no login." />
+    <meta property="og:title" content="codingcards: Python syntax flashcards" />
+    <meta property="og:description" content="Python syntax flashcards for coding interviews. Read a short prompt, type the code, and it runs in your browser. Free, no login." />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="index.css" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>codingcards needs JavaScript to run.</noscript>
     <script src="index.js"></script>
   </body>
 </html>

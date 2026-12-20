@@ -1,5 +1,5 @@
 /**
- * Cards that stack 3 or more ideas (see CARD_RULES.md). They keep their topic
+ * Cards that stack 3 or more ideas (see plan/cards/CARD_RULES.md). They keep their topic
  * but are left out of sessions unless "thinking cards" is switched on.
  * Listed here, like the traps, so a card is never edited to move it.
  */
@@ -112,7 +112,10 @@ export const THINK_IDS = new Set<string>([
   "stack-conditions--matches-top",
   // heaps
   "heap-build--from-counts",
-  "heap-size-k--push-then-trim",
+  "heap-n-best--nlargest",
+  "heap-n-best--with-key",
+  "heap-n-best--top-k-frequent",
+  "heap-shapes--largest-pairs",
   "heap-simulations--pop-two-largest",
   "heap-shapes--heap-sort",
   "heap-build--max-heap-of-ints",
@@ -291,7 +294,7 @@ export const THINK_IDS = new Set<string>([
   "dict-patterns--count-loop",
   "dict-patterns--two-sum-check",
   "dict-write--increment-missing",
-  "dict-in--init-if-missing",
+  "dict-merge--merge-new",
   "dict-remove--drop-when-zero",
   "dict-build--value-to-index",
   "dict-build--char-to-index",
@@ -428,3 +431,22 @@ export const COUNTED_BY_HAND: Record<string, number> = {
   "ll-reverse--whole-loop": 3,
   "list-edits--reverse-segment": 3,
 };
+
+/**
+ * Recall cards whose answer is the plain form of a shortcut: a loop or an `if` around
+ * basic operations, typed in place of a helper method (see "Basics before shortcuts" in
+ * plan/cards/CARD_RULES.md). They stay in the main deck although the counter gives 3 or 4.
+ */
+export const BASIC_FORMS = new Set<string>([
+  "dict-in--init-if-missing",
+  "dict-setdefault--value",
+  "dict-setdefault--append",
+  "dict-remove--pop-default",
+  "set-convert--dedupe-keep-order",
+  "heap-size-k--push-then-trim",
+  "list-edits--extend-range",
+  "grid-fold--max",
+  "grid-fold--min",
+  "str-join--ints",
+  "tree-paths--path-string",
+]);

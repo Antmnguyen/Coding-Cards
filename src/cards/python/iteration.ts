@@ -76,7 +76,7 @@ export const iteration = topic("python", "iteration", [
     }),
   ]),
 
-  skill("map-use", 2, { explain: "map(function, iterable) applies the function to every item; the function is passed without parentheses." }, [
+  skill("map-use", 3, { explain: "map(function, iterable) applies the function to every item; the function is passed without parentheses." }, [
     v("lambda", "`nums` is a list of numbers. Using `map` and an inline function of `x`, get a list with each item doubled.", "nums = [1, 2, 3]", "gives [2, 4, 6]", "list(map(lambda x: x * 2, nums))", "_ == [2, 4, 6] and type(_) is list"),
     v("method", "`words` is a list of strings. Using `map`, get a list of each one in uppercase.", 'words = ["hi", "yo"]', 'gives ["HI", "YO"]', "list(map(str.upper, words))", '_ == ["HI", "YO"] and type(_) is list', {
       explain: "A method can be passed through its class: str.upper.",
@@ -96,7 +96,7 @@ export const iteration = topic("python", "iteration", [
     }),
   ]),
 
-  skill("filter-use", 2, { explain: "filter(function, iterable) keeps the items for which the function is truthy; like map, it is lazy." }, [
+  skill("filter-use", 3, { explain: "filter(function, iterable) keeps the items for which the function is truthy; like map, it is lazy." }, [
     v("lambda", "`nums` is a list of numbers. Using `filter` and an inline function of `x`, get a list of only the items above 0.", "nums = [3, -1, 2]", "gives [3, 2]", "list(filter(lambda x: x > 0, nums))", "_ == [3, 2] and type(_) is list"),
     v("digits-only", "`s` is a string. Using `filter`, build a string holding only its digit characters.", 's = "a1b22"', 'gives "122"', '"".join(filter(str.isdigit, s))', '_ == "122"', {
       accepted: ['"".join(c for c in s if c.isdigit())'],
@@ -107,13 +107,12 @@ export const iteration = topic("python", "iteration", [
     }),
   ]),
 
-  skill("reversed-use", 2, { explain: "reversed() returns an iterator, not a list or string; convert it if you need one." }, [
-    v("to-list", "`a` is a list. Using `reversed`, get a new reversed list, leaving `a` unchanged.", "a = [1, 2, 3]", "gives [3, 2, 1], and a stays [1, 2, 3]", "list(reversed(a))", "_ == [3, 2, 1] and a == [1, 2, 3]", {
-      accepted: ["a[::-1]"],
+  skill("reversed-use", 2, { explain: "A full slice with a step of -1 gives a reversed copy of a list or a string." }, [
+    v("to-list", "`a` is a list. Get a new reversed list, leaving `a` unchanged.", "a = [1, 2, 3]", "gives [3, 2, 1], and a stays [1, 2, 3]", "a[::-1]", "_ == [3, 2, 1] and a == [1, 2, 3]", {
+      accepted: ["list(reversed(a))"],
     }),
-    v("to-string", "`s` is a string. Using `reversed`, get the reversed string.", 's = "abc"', 'gives "cba"', '"".join(reversed(s))', '_ == "cba"', {
-      accepted: ["s[::-1]"],
-      explain: 'reversed(s) is an iterator of characters; "".join turns it back into a string.',
+    v("to-string", "`s` is a string. Get the reversed string.", 's = "abc"', 'gives "cba"', "s[::-1]", '_ == "cba"', {
+      accepted: ['"".join(reversed(s))'],
     }),
   ]),
 

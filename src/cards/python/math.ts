@@ -6,10 +6,13 @@ export const maths = topic("python", "math", [
     v("remainder", "`n` is a positive int. Get its last digit.", "n = 127", "gives 7", "n % 10", "_ == 7", {
       explain: "% 10 is the last digit; // 10 drops it.",
     }),
-    v("divmod", "`a` and `b` are ints. In a single function call, get both the whole-number quotient and the remainder of `a` divided by `b`.", "a = 7\nb = 2", "gives (3, 1)", "divmod(a, b)", "_ == (3, 1)", {
-      explain: "divmod returns the tuple (a // b, a % b).",
+    v("divmod", "`a` and `b` are ints. Get the whole-number quotient and the remainder of `a` divided by `b`, as a pair.", "a = 7\nb = 2", "gives (3, 1)", "a // b, a % b", "_ == (3, 1)", {
+      accepted: ["(a // b, a % b)", "divmod(a, b)"],
+      explain: "// is the quotient and % is the remainder.",
     }),
-    v("divmod-unpack", "`total` is a number of seconds. In one line, split it into whole minutes `m` and leftover seconds `s`.", "total = 135", "m is 2, s is 15", "m, s = divmod(total, 60)", "(m, s) == (2, 15)"),
+    v("divmod-unpack", "`total` is a number of seconds. Split it into whole minutes `m` and leftover seconds `s` (2 lines).", "total = 135", "m is 2, s is 15", "m = total // 60\ns = total % 60", "(m, s) == (2, 15)", {
+      accepted: ["m, s = divmod(total, 60)"],
+    }),
     v("half-float", "`a` and `b` are ints. Get their average, keeping any fraction.", "a = 3\nb = 4", "gives 3.5", "(a + b) / 2", "_ == 3.5"),
   ]),
 

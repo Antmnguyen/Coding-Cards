@@ -6,44 +6,46 @@ const TIMEOUT_MS = 1000;
 /** How long an answer waits for Python to finish loading before it is given up on. */
 const READY_WAIT_MS = 20000;
 
-let worker: Worker | null = null;
-let ready = false;
-let nextId = 1;
-let onReadyChange: (ready: boolean) => void = () => {};
-const pending = new Map<number, (ok: boolean) => void>();
-let waiting: (() => void)[] = [];
+export type PyStatus = "loading" | "ready" | "failed";
 
-function setReady(value: boolean) {
-  ready = value;
-  onReadyChange(value);
-  if (value) {
-    for (const go of waiting) go();
-    waiting = [];
-  }
+let worker: Worker | null = null;
+let status: PyStatus = "loading";
+let nextId = 1;
+let onStatusChange: (status: PyStatus) => void = () => {};
+const pending = new Map<number, (ok: boolean) => void>();
+let waiting: ((ready: boolean) => void)[] = [];
+
+function setStatus(value: PyStatus) {
+  status = value;
+  onStatusChange(value);
+  if (value === "loading") return;
+  for (const go of waiting) go(value === "ready");
+  waiting = [];
 }
 
 function spawn() {
   worker = new Worker("pyWorker.js", { type: "module" });
   worker.onmessage = (e: MessageEvent<RunMessage>) => {
-    if (e.data.type === "ready") return setReady(true);
+    if (e.data.type === "ready") return setStatus("ready");
+    if (e.data.type === "failed") return setStatus("failed");
     pending.get(e.data.id)?.(e.data.ok);
   };
-  worker.onerror = () => setReady(false);
+  worker.onerror = () => setStatus("failed");
 }
 
 /** Starts loading Python in the background; run-checking is skipped until it is ready. */
-export function startRunner(listener: (ready: boolean) => void) {
-  onReadyChange = listener;
+export function startRunner(listener: (status: PyStatus) => void) {
+  onStatusChange = listener;
   spawn();
 }
 
-/** Resolves true once Python is loaded, or false if that takes too long. */
+/** Resolves true once Python is loaded, or false if it fails or takes too long. */
 function whenReady(): Promise<boolean> {
-  if (ready) return Promise.resolve(true);
+  if (status !== "loading") return Promise.resolve(status === "ready");
   return new Promise((resolve) => {
-    const go = () => {
+    const go = (ready: boolean) => {
       clearTimeout(timer);
-      resolve(true);
+      resolve(ready);
     };
     const timer = setTimeout(() => {
       waiting = waiting.filter((w) => w !== go);
@@ -73,7 +75,7 @@ export async function runCheck(card: Card, answer: string): Promise<boolean> {
     // runaway answer is to kill the worker and start a fresh one.
     const timer = setTimeout(() => {
       worker?.terminate();
-      setReady(false);
+      setStatus("loading");
       spawn();
       done(false);
     }, TIMEOUT_MS);

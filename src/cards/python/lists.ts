@@ -140,8 +140,9 @@ export const lists = topic("python", "lists", [
   ]),
 
   skill("list-extend", 2, { explain: "extend adds each item of another list; append would add the whole list as one item." }, [
-    v("extend", "`a` and `b` are lists. Add every item of `b` to the end of `a`, in place.", "a = [1, 2]\nb = [3, 4]", "a becomes [1, 2, 3, 4]", "a.extend(b)", "a == [1, 2, 3, 4]", {
-      accepted: ["a += b"],
+    v("extend", "`a` and `b` are lists. Add every item of `b` to the end of `a`, in place. Call each item `x` (2 lines).", "a = [1, 2]\nb = [3, 4]", "a becomes [1, 2, 3, 4]", "for x in b:\n    a.append(x)", "a == [1, 2, 3, 4]", {
+      accepted: ["a.extend(b)", "a += b"],
+      explain: "append adds exactly one item, so adding a whole list is a loop.",
     }),
     v("append-nests", "`a` and `b` are lists. Add `b` to the end of `a` as ONE nested item.", "a = [1, 2]\nb = [3, 4]", "a becomes [1, 2, [3, 4]]", "a.append(b)", "a == [1, 2, [3, 4]]", {
       explain: "append always adds exactly one item, even when that item is a list.",
@@ -171,16 +172,20 @@ export const lists = topic("python", "lists", [
     v("store", "`stack` is a list used as a stack. Remove its top item and store it in `top`.", "stack = [1, 2, 3]", "top is 3, and stack becomes [1, 2]", "top = stack.pop()", "top == 3 and stack == [1, 2]"),
   ]),
 
+  // Rare: kept under its old id, out of the everyday cards.
+  skill("list-remove", 3, { explain: "a.clear() empties the list itself, so every name for it sees it empty." }, [
+    v("clear", "`a` is a list and `alias` is another name for the same list. Empty the list so that `alias` sees it empty too.", "a = [1, 2]\nalias = a", "a and alias both show []", "a.clear()", "alias == [] and alias is a", {
+      accepted: ["del a[:]", "a[:] = []"],
+      explain: "a = [] would only rebind the name a; the original list would keep its items.",
+    }),
+  ]).map((card) => ({ ...card, skill: "list-rare" })),
+
   skill("list-remove", 2, { explain: "remove(x) deletes by value (first match only); del a[i] deletes by position." }, [
     v("by-value", "`a` is a list. Remove the first item that is equal to `x`.", "a = [5, 6, 5]\nx = 5", "a becomes [6, 5]", "a.remove(x)", "a == [6, 5]", {
       explain: "remove takes a value, not an index, and raises ValueError if it is missing.",
     }),
     v("by-index", "`a` is a list. Delete the item at index `i` without needing its value.", "a = [5, 6, 7]\ni = 1", "a becomes [5, 7]", "del a[i]", "a == [5, 7]", {
       accepted: ["a.pop(i)"],
-    }),
-    v("clear", "`a` is a list and `alias` is another name for the same list. Empty the list so that `alias` sees it empty too.", "a = [1, 2]\nalias = a", "a and alias both show []", "a.clear()", "alias == [] and alias is a", {
-      accepted: ["del a[:]", "a[:] = []"],
-      explain: "a = [] would only rebind the name a; the original list would keep its items.",
     }),
   ]),
 

@@ -11,9 +11,9 @@ export const dicts = topic("python", "dicts", [
     v("literal", 'Create `ages`, a dictionary mapping "ann" to 30 and "bob" to 25.', "", 'ages is {"ann": 30, "bob": 25}', 'ages = {"ann": 30, "bob": 25}', 'ages == {"ann": 30, "bob": 25}'),
     v("int-keys", 'Create `names`, a dictionary mapping the int 1 to "one" and the int 2 to "two".', "", 'names is {1: "one", 2: "two"}', 'names = {1: "one", 2: "two"}', 'names == {1: "one", 2: "two"}'),
     v("brackets", 'Create `pairs`, a dictionary mapping each closing bracket to its opening bracket: ")" to "(" and "]" to "[".', "", 'pairs is {")": "(", "]": "["}', 'pairs = {")": "(", "]": "["}', 'pairs == {")": "(", "]": "["}'),
-    v("fromkeys", "`keys` is a list. Create `d`, a dictionary with each of those keys mapped to 0.", 'keys = ["a", "b"]', 'd is {"a": 0, "b": 0}', "d = dict.fromkeys(keys, 0)", 'd == {"a": 0, "b": 0}', {
-      accepted: ["d = {k: 0 for k in keys}"],
-      explain: "dict.fromkeys(keys, value) gives every key the same value; do not use it with a list as the value.",
+    v("fromkeys", "`keys` is a list and `d` is an empty dictionary. Give every key in `keys` the value 0 in `d`. Call each key `k` (2 lines).", 'keys = ["a", "b"]\nd = {}', 'd becomes {"a": 0, "b": 0}', "for k in keys:\n    d[k] = 0", 'd == {"a": 0, "b": 0}', {
+      accepted: ["d = {k: 0 for k in keys}", "d = dict.fromkeys(keys, 0)"],
+      explain: "A plain loop that stores under each key; no helper is needed.",
     }),
     v("seeded", "Create `first_seen`, a dictionary with the single entry 0 mapped to -1.", "", "first_seen is {0: -1}", "first_seen = {0: -1}", "first_seen == {0: -1}"),
   ]),
@@ -66,9 +66,10 @@ export const dicts = topic("python", "dicts", [
       explain: "del is a statement, not a method.",
     }),
     v("pop", "`d` is a dictionary. Remove the key `k` and get its value back.", 'd = {"a": 1, "b": 2}\nk = "a"', 'gives 1, and d becomes {"b": 2}', "d.pop(k)", '_ == 1 and d == {"b": 2}'),
-    v("pop-default", "`d` is a dictionary. The loop below tries two keys `k`, one that is in it and one that is not. Inside it, remove `k` without raising an error when it is missing.", 'd = {"a": 1, "b": 2}', 'd becomes {"b": 2}, with no error for the missing "z"', "d.pop(k, None)", 'd == {"b": 2}', {
+    v("pop-default", "`d` is a dictionary. The loop below tries two keys `k`, one that is in it and one that is not. Inside it, remove `k` only when it is a key, so the missing one raises no error (2 lines).", 'd = {"a": 1, "b": 2}', 'd becomes {"b": 2}, with no error for the missing "z"', "if k in d:\n    del d[k]", 'd == {"b": 2}', {
       template: 'for k in ["a", "z"]:\n    {answer}',
-      explain: "pop with a default never raises; del and plain pop raise KeyError.",
+      accepted: ["d.pop(k, None)"],
+      explain: "del raises KeyError on a missing key, so test with `in` first.",
     }),
     v("drop-when-zero", "`d` is a dictionary of counts and the count for `k` has reached 0. Delete the key when its count is 0. Write the `if` line and the line under it.", 'd = {"a": 0, "b": 2}\nk = "a"', 'd becomes {"b": 2}', "if d[k] == 0:\n    del d[k]", 'd == {"b": 2}', {
       accepted: ["if d[k] == 0:\n    d.pop(k)", "if not d[k]:\n    del d[k]"],
@@ -109,19 +110,23 @@ export const dicts = topic("python", "dicts", [
     }),
   ]),
 
-  skill("dict-setdefault", 2, { explain: "setdefault(k, default) returns d[k], first storing the default if k is missing." }, [
-    v("append", "`d` is a plain dictionary whose values are lists, and `k` may not be a key yet. In one line, add `x` to the list for `k`, creating the list if needed.", 'd = {}\nk = "a"\nx = 1', 'd becomes {"a": [1]}', "d.setdefault(k, []).append(x)", 'd == {"a": [1]}'),
-    v("value", "`d` is a dictionary and `k` may not be a key yet. In one call, get the value for `k`, storing 0 under it first if it is missing.", 'd = {}\nk = "a"', 'gives 0, and d becomes {"a": 0}', "d.setdefault(k, 0)", '_ == 0 and d == {"a": 0}', {
-      explain: "Unlike get, setdefault also writes the default into the dict.",
+  skill("dict-setdefault", 2, { explain: "A missing key has to be given its starting value before it is used: test with `not in`, then store." }, [
+    v("append", "`d` is a plain dictionary whose values are lists, and `k` may not be a key yet. Add `x` to the list for `k`, creating the empty list first when `k` is missing (3 lines).", 'd = {}\nk = "a"\nx = 1', 'd becomes {"a": [1]}', "if k not in d:\n    d[k] = []\nd[k].append(x)", 'd == {"a": [1]}', {
+      accepted: ["d.setdefault(k, []).append(x)"],
+    }),
+    v("value", "`d` is a dictionary. The loop below tries two keys `k`, one that is in it and one that is not. Inside it, store 0 under `k` only when it is missing (2 lines).", 'd = {"a": 5}', 'd becomes {"a": 5, "b": 0}', "if k not in d:\n    d[k] = 0", 'd == {"a": 5, "b": 0}', {
+      template: 'for k in ["a", "b"]:\n    {answer}',
+      accepted: ["d.setdefault(k, 0)"],
+      explain: "Storing without the test would overwrite a value that is already there.",
     }),
   ]),
 
-  skill("dict-merge", 2, { explain: "update changes a dict in place; | builds a new one. Later keys win." }, [
-    v("update", "`d` and `other` are dictionaries. Copy every entry of `other` into `d`, in place.", 'd = {"a": 1}\nother = {"b": 2}', 'd becomes {"a": 1, "b": 2}', "d.update(other)", 'd == {"a": 1, "b": 2}', {
-      accepted: ["d |= other"],
+  skill("dict-merge", 2, { explain: "Merging is a loop that stores each key of one dict into the other; a key in both ends up with the later value." }, [
+    v("update", "`d` and `other` are dictionaries. Copy every entry of `other` into `d`, in place. Call each key `k` (2 lines).", 'd = {"a": 1}\nother = {"b": 2}', 'd becomes {"a": 1, "b": 2}', "for k in other:\n    d[k] = other[k]", 'd == {"a": 1, "b": 2}', {
+      accepted: ["for k, v in other.items():\n    d[k] = v", "d.update(other)", "d |= other"],
     }),
-    v("merge-new", "`d` and `other` are dictionaries. Build a new dictionary holding the entries of both, leaving the originals unchanged.", 'd = {"a": 1}\nother = {"b": 2}', 'gives {"a": 1, "b": 2}, and d stays {"a": 1}', "d | other", '_ == {"a": 1, "b": 2} and d == {"a": 1}', {
-      accepted: ["{**d, **other}"],
+    v("merge-new", "`d` and `other` are dictionaries. Build `m`, a new dictionary holding the entries of both, leaving the originals unchanged. Call each key of `other` `k` (3 lines).", 'd = {"a": 1}\nother = {"b": 2}', 'm is {"a": 1, "b": 2}, and d stays {"a": 1}', "m = d.copy()\nfor k in other:\n    m[k] = other[k]", 'm == {"a": 1, "b": 2} and d == {"a": 1}', {
+      accepted: ["m = d | other", "m = {**d, **other}"],
     }),
     v("copy", "`d` is a dictionary. Make a separate shallow copy of it.", 'd = {"a": 1}', 'gives a new dict {"a": 1}', "d.copy()", "_ == d and _ is not d", {
       accepted: ["dict(d)"],

@@ -4,6 +4,14 @@ Goal: the same app at a public URL, with nothing to install. The Windows exe kee
 
 Written 2026-10-12. Hosting limits below were checked against the providers' docs on that date where marked; the rest is flagged as unverified.
 
+**Update, 2026-12-19:** the site goes on Vercel, not Cloudflare Pages. The Cloudflare parts below are history; the current steps are in `plan/LAUNCH_STEPS.md`.
+
+**Status, 2026-10-13:** steps 1 to 6 are done and `npm run build:web` produces `dist-web/`. Steps 7 to 9 (deploy, visitor count, README) are yours to do by hand; the exact commands are in `plan/publish/`. Three things differ from what is written below:
+
+- The privacy scan (step 6) is `scripts/scrub.mjs`, run by the web build. It checks the Python runtime's files only for your own names, because those files contain other people's Gmail addresses and GitHub links.
+- The web build rewrites the policy in `index.html` as well as writing `_headers`, because a page obeys both. For step 8, flip `ANALYTICS` in `build.mjs` instead of editing `_headers`.
+- The deploy command needs `--branch main`, or an upload from any other git branch becomes a preview instead of the live site.
+
 ## Why this is a small port
 
 The app is already a web page inside an Electron window. Only three things are Electron-specific:

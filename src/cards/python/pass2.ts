@@ -160,8 +160,8 @@ export const loopsMore = topic("python", "loops", [
 
 export const heapsMore = topic("python", "heaps", [
   skill("heap-two-heaps", 3, { explain: "A running median keeps the lower half in a max-heap (negated) and the upper half in a min-heap." }, [
-    v("push-lower", "The `heapq` module is imported. `small` is the MAX-heap of the lower half, stored negated. Add the number `x` to it.", HQ + "\nsmall = []\nx = 4", "small becomes [-4]", "heapq.heappush(small, -x)", "small == [-4]"),
-    v("move-across", "The `heapq` module is imported. `small` is a max-heap stored negated and `large` is a min-heap. Move the largest value of `small` over to `large`, in one line.", HQ + "\nsmall = [-7, -2]\nlarge = [9]", "small becomes [-2], and large holds 7 and 9", "heapq.heappush(large, -heapq.heappop(small))", "small == [-2] and sorted(large) == [7, 9]", {
+    v("push-lower", "`small` is the MAX-heap of the lower half, stored negated. Add the number `x` to it.", HQ + "\nsmall = []\nx = 4", "small becomes [-4]", "heapq.heappush(small, -x)", "small == [-4]"),
+    v("move-across", "`small` is a max-heap stored negated and `large` is a min-heap. Move the largest value of `small` over to `large`, in one line.", HQ + "\nsmall = [-7, -2]\nlarge = [9]", "small becomes [-2], and large holds 7 and 9", "heapq.heappush(large, -heapq.heappop(small))", "small == [-2] and sorted(large) == [7, 9]", {
       explain: "Pop gives the negated value; negate it back before pushing onto the min-heap.",
     }),
     v("median-even", "`small` is a max-heap stored negated and `large` is a min-heap, of equal size. Get the median: the average of the two middle values.", "small = [-4, -1]\nlarge = [6, 9]", "gives 5.0", "(-small[0] + large[0]) / 2", "_ == 5.0", {
@@ -173,25 +173,28 @@ export const heapsMore = topic("python", "heaps", [
   ]),
 
   skill("heap-simulations", 3, { explain: "Simulation problems pop the extreme items, combine them, and push the result back." }, [
-    v("pop-two-largest", "The `heapq` module is imported. `h` is a MAX-heap stored negated. Pop the two largest values into `a` and `b` as positive numbers (2 lines).", HQ + "\nh = [-8, -7, -1]", "a is 8, b is 7", "a = -heapq.heappop(h)\nb = -heapq.heappop(h)", "(a, b) == (8, 7) and h == [-1]"),
-    v("push-difference", "The `heapq` module is imported. `h` is a MAX-heap stored negated, and `a` and `b` are two values with `a` larger. Push their difference back onto the heap.", HQ + "\nh = [-1]\na = 8\nb = 7", "h holds -1 twice", "heapq.heappush(h, -(a - b))", "sorted(h) == [-1, -1]", {
+    v("pop-two-largest", "`h` is a MAX-heap stored negated. Pop the two largest values into `a` and `b` as positive numbers (2 lines).", HQ + "\nh = [-8, -7, -1]", "a is 8, b is 7", "a = -heapq.heappop(h)\nb = -heapq.heappop(h)", "(a, b) == (8, 7) and h == [-1]"),
+    v("push-difference", "`h` is a MAX-heap stored negated, and `a` and `b` are two values with `a` larger. Push their difference back onto the heap.", HQ + "\nh = [-1]\na = 8\nb = 7", "h holds -1 twice", "heapq.heappush(h, -(a - b))", "sorted(h) == [-1, -1]", {
       accepted: ["heapq.heappush(h, b - a)"],
     }),
-    v("use-and-return", "The `heapq` module is imported. `h` is a max-heap of (negated count, task) tuples. Pop the most frequent task, use it once, and push it back if any uses remain (3 lines). Use `n` and `task`.", HQ + '\nh = [(-2, "a"), (-1, "b")]', 'h holds (-1, "a") and (-1, "b")', "n, task = heapq.heappop(h)\nif n + 1 < 0:\n    heapq.heappush(h, (n + 1, task))", 'sorted(h) == [(-1, "a"), (-1, "b")]', {
+    v("use-and-return", "`h` is a max-heap of (negated count, task) tuples. Pop the most frequent task, use it once, and push it back if any uses remain (3 lines). Use `n` and `task`.", HQ + '\nh = [(-2, "a"), (-1, "b")]', 'h holds (-1, "a") and (-1, "b")', "n, task = heapq.heappop(h)\nif n + 1 < 0:\n    heapq.heappush(h, (n + 1, task))", 'sorted(h) == [(-1, "a"), (-1, "b")]', {
       explain: "Counts are negated, so using one up is n + 1, and work remains while that is still below 0.",
     }),
-    v("replace-if-larger", "The `heapq` module is imported. `h` is a min-heap holding the k largest values seen, and `x` is a new value. When `x` beats the smallest of them, swap it in (2 lines).", HQ + "\nh = [4, 8]\nx = 6", "h ends up holding 6 and 8", "if x > h[0]:\n    heapq.heapreplace(h, x)", "sorted(h) == [6, 8]"),
-    v("advance-list", "The `heapq` module is imported. `h` is a heap of (value, list index, node) tuples for merging linked lists, and `node` was just popped from list `i`. If it has a next node, push that one (2 lines).", HQ + "\n" + LIST_NODE + "\nh = []\nnode = ListNode(1, ListNode(5))\ni = 0", "h holds one tuple: (5, 0, the next node)", "if node.next:\n    heapq.heappush(h, (node.next.val, i, node.next))", "len(h) == 1 and h[0][:2] == (5, 0)"),
+    v("replace-if-larger", "`h` is a min-heap holding the k largest values seen, and `x` is a new value. When `x` beats the smallest of them, take the smallest out and put `x` in (3 lines).", HQ + "\nh = [4, 8]\nx = 6", "h ends up holding 6 and 8", "if x > h[0]:\n    heapq.heappop(h)\n    heapq.heappush(h, x)", "sorted(h) == [6, 8]", {
+      accepted: ["if x > h[0]:\n    heapq.heapreplace(h, x)"],
+    }),
+    v("advance-list", "`h` is a heap of (value, list index, node) tuples for merging linked lists, and `node` was just popped from list `i`. If it has a next node, push that one (2 lines).", HQ + "\n" + LIST_NODE + "\nh = []\nnode = ListNode(1, ListNode(5))\ni = 0", "h holds one tuple: (5, 0, the next node)", "if node.next:\n    heapq.heappush(h, (node.next.val, i, node.next))", "len(h) == 1 and h[0][:2] == (5, 0)"),
   ]),
 
   skill("heap-shapes", 2, { explain: "Whatever goes on the heap, the first element of the tuple is what it is ordered by." }, [
-    v("by-length", "The `heapq` module is imported. `h` is a min-heap that should give the SHORTEST word first. Push `word` with its length as the priority.", HQ + '\nh = []\nword = "kiwi"', 'h becomes [(4, "kiwi")]', "heapq.heappush(h, (len(word), word))", 'h == [(4, "kiwi")]'),
-    v("max-by-score", "The `heapq` module is imported. `h` is a heap that should give the HIGHEST score first. Push `name` with its `score`, negated so the largest comes out first.", HQ + '\nh = []\nname = "ann"\nscore = 90', 'h becomes [(-90, "ann")]', "heapq.heappush(h, (-score, name))", 'h == [(-90, "ann")]'),
+    v("by-length", "`h` is a min-heap that should give the SHORTEST word first. Push `word` with its length as the priority.", HQ + '\nh = []\nword = "kiwi"', 'h becomes [(4, "kiwi")]', "heapq.heappush(h, (len(word), word))", 'h == [(4, "kiwi")]'),
+    v("max-by-score", "`h` is a heap that should give the HIGHEST score first. Push `name` with its `score`, negated so the largest comes out first.", HQ + '\nh = []\nname = "ann"\nscore = 90', 'h becomes [(-90, "ann")]', "heapq.heappush(h, (-score, name))", 'h == [(-90, "ann")]'),
     v("heap-sort", "The `heapq` module is imported and `nums` is a list. Turn it into a heap, then build `out` by popping until it is empty, giving the items in sorted order (2 lines).", HQ + "\nnums = [3, 1, 2]", "out is [1, 2, 3]", "heapq.heapify(nums)\nout = [heapq.heappop(nums) for _ in range(len(nums))]", "out == [1, 2, 3]"),
-    v("largest-pairs", "The `heapq` module is imported. `pairs` is a list of (count, item) tuples and `k` is an int. Get the `k` pairs with the highest counts.", HQ + '\npairs = [(1, "a"), (5, "b"), (3, "c")]\nk = 2', 'gives [(5, "b"), (3, "c")]', "heapq.nlargest(k, pairs)", '_ == [(5, "b"), (3, "c")]', {
+    v("largest-pairs", "`pairs` is a list of (count, item) tuples and `k` is an int. Get the `k` pairs with the highest counts, highest first.", 'pairs = [(1, "a"), (5, "b"), (3, "c")]\nk = 2', 'gives [(5, "b"), (3, "c")]', "sorted(pairs, reverse=True)[:k]", '_ == [(5, "b"), (3, "c")]', {
+      accepted: ["import heapq\nheapq.nlargest(k, pairs)"],
       explain: "Tuples compare by their first value, so no key is needed when the count comes first.",
     }),
-    v("timed-out", "The `heapq` module is imported. `h` is a min-heap of (expiry time, name) tuples and `t` is the current time. Write only the `while` line that runs while the heap is not empty and its earliest entry has expired.", HQ + '\nh = [(1, "a"), (4, "b"), (9, "c")]\nt = 5', 'h ends up [(9, "c")]', "while h and h[0][0] <= t:", 'h == [(9, "c")]', {
+    v("timed-out", "`h` is a min-heap of (expiry time, name) tuples and `t` is the current time. Write only the `while` line that runs while the heap is not empty and its earliest entry has expired.", HQ + '\nh = [(1, "a"), (4, "b"), (9, "c")]\nt = 5', 'h ends up [(9, "c")]', "while h and h[0][0] <= t:", 'h == [(9, "c")]', {
       template: "{answer}\n    heapq.heappop(h)",
     }),
   ]),
@@ -204,9 +207,6 @@ export const dictsMore = topic("python", "dicts", [
     v("object-field", "`by_name` is a dictionary whose values are `Point` objects. Get the `x` field of the point stored under `k`.", POINT + '\nby_name = {"p": Point(4, 5)}\nk = "p"', "gives 4", "by_name[k].x", "_ == 4"),
     v("list-length", "`graph` is a dictionary mapping a node to a list of its neighbours. Get how many neighbours `node` has.", "graph = {1: [2, 3, 4]}\nnode = 1", "gives 3", "len(graph[node])", "_ == 3"),
     v("total-list-lengths", "`graph` is a dictionary mapping a node to a list of its neighbours. Get the total number of entries across all the lists. Call each list `v`.", "graph = {1: [2, 3], 2: [3]}", "gives 3", "sum(len(v) for v in graph.values())", "_ == 3"),
-    v("nested-safe-get", "`d` is a dictionary of dictionaries, and either level may be missing a key. Get the value under `a` then `b`, or 0 when anything is missing, without raising.", 'd = {"x": {"y": 7}}\na = "q"\nb = "y"', "gives 0", "d.get(a, {}).get(b, 0)", "_ == 0", {
-      explain: "The first get falls back to an empty dict, so the second get is always safe.",
-    }),
     v("dict-of-dicts-set", "`d` is a dictionary of dictionaries and `a` may not be a key yet. Store `val` under `a` then `b`, creating the inner dictionary if needed (3 lines).", 'd = {}\na = "x"\nb = "y"\nval = 7', 'd becomes {"x": {"y": 7}}', "if a not in d:\n    d[a] = {}\nd[a][b] = val", 'd == {"x": {"y": 7}}', {
       accepted: ["d.setdefault(a, {})[b] = val"],
     }),
@@ -232,18 +232,27 @@ export const dictsMore = topic("python", "dicts", [
     v("items-sorted-by-key", "`d` is a dictionary. Get its (key, value) pairs as a list sorted by key.", 'd = {"b": 2, "a": 1}', 'gives [("a", 1), ("b", 2)]', "sorted(d.items())", '_ == [("a", 1), ("b", 2)]', { tags: ["sorting"] }),
   ]),
 
+  // Rare: kept under their old ids, out of the everyday dict skills.
+  skill("dict-value-shapes", 3, { explain: "A dict value can be anything; what you do after d[k] depends on what is stored there." }, [
+    v("nested-safe-get", "`d` is a dictionary of dictionaries, and either level may be missing a key. Get the value under `a` then `b`, or 0 when anything is missing, without raising.", 'd = {"x": {"y": 7}}\na = "q"\nb = "y"', "gives 0", "d.get(a, {}).get(b, 0)", "_ == 0", {
+      explain: "The first get falls back to an empty dict, so the second get is always safe.",
+    }),
+  ]).map((card) => ({ ...card, skill: "dict-rare" })),
+  skill("dict-patterns", 3, { explain: "popitem removes the most recently added entry and returns it as a (key, value) tuple." }, [
+    v("popitem", "`d` is a dictionary. Remove its most recently added entry and get it back as a (key, value) tuple.", 'd = {"a": 1, "b": 2}', 'gives ("b", 2), and d becomes {"a": 1}', "d.popitem()", '_ == ("b", 2) and d == {"a": 1}'),
+  ]).map((card) => ({ ...card, skill: "dict-rare" })),
+
   skill("dict-patterns", 2, { explain: "Most hashmap solutions are one of two loops: count everything, or look up a complement while storing what has been seen." }, [
     v("count-loop", "`d` is an empty plain dictionary and `nums` is a list. Count how many times each item appears (2 lines). Call each item `x`.", "d = {}\nnums = [1, 1, 2]", "d becomes {1: 2, 2: 1}", "for x in nums:\n    d[x] = d.get(x, 0) + 1", "d == {1: 2, 2: 1}"),
     v("char-counts-comprehension", "`s` is a string. In one expression, build a dictionary mapping each distinct character `c` to how many times it appears.", 's = "aab"', 'gives {"a": 2, "b": 1}', "{c: s.count(c) for c in set(s)}", '_ == {"a": 2, "b": 1}'),
     v("two-sum-check", "Inside the function below, `seen` is a dictionary of number to index and `x` is the number at index `i`. When `target - x` is a key of `seen`, return a list of the index stored under it and `i` (2 lines).", "", "result ends up [0, 1]", "if target - x in seen:\n    return [seen[target - x], i]", "result == [0, 1]", {
       template: "def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        {answer}\n        seen[x] = i\n\nresult = two_sum([2, 7, 11], 9)",
     }),
-    v("popitem", "`d` is a dictionary. Remove its most recently added entry and get it back as a (key, value) tuple.", 'd = {"a": 1, "b": 2}', 'gives ("b", 2), and d becomes {"a": 1}', "d.popitem()", '_ == ("b", 2) and d == {"a": 1}'),
   ]),
 ]);
 
 export const stringsMore = topic("python", "strings", [
-  skill("str-pad-case", 2, { explain: "Padding and case methods all return new strings." }, [
+  skill("str-pad-case", 3, { explain: "Padding and case methods all return new strings." }, [
     v("rjust", "`s` is a short string. Pad it with spaces on the LEFT to a width of 5, so the text sits on the right.", 's = "42"', 'gives "   42"', "s.rjust(5)", '_ == "   42"', {
       accepted: ['f"{s:>5}"'],
     }),

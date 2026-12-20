@@ -32,8 +32,8 @@ export const iterationMore = topic("python", "iteration", [
     v("elementwise-min", "`xs` and `ys` are lists of the same length. Build a list of the smaller item at each position. Use `a` and `b`.", "xs = [1, 9]\nys = [5, 2]", "gives [1, 2]", "[min(a, b) for a, b in zip(xs, ys)]", "_ == [1, 2]", {
       accepted: ["list(map(min, xs, ys))"],
     }),
-    v("sum-of-abs", "`nums` is a list of numbers. Using `map`, get the total of their absolute values.", "nums = [-3, 2, -1]", "gives 6", "sum(map(abs, nums))", "_ == 6", {
-      accepted: ["sum(abs(x) for x in nums)"],
+    v("sum-of-abs", "`nums` is a list of numbers and `total` starts at 0. Add the absolute value of each number to `total`. Call each number `x` (2 lines).", "nums = [-3, 2, -1]\ntotal = 0", "total becomes 6", "for x in nums:\n    total += abs(x)", "total == 6", {
+      accepted: ["total = sum(map(abs, nums))", "total = sum(abs(x) for x in nums)"],
     }),
     v("fixed-points", "`nums` is a list. Count the positions at which the item equals its own index. Use `i` and `x`.", "nums = [0, 2, 2, 5]", "gives 2", "sum(i == x for i, x in enumerate(nums))", "_ == 2", {
       accepted: ["sum(1 for i, x in enumerate(nums) if i == x)"],

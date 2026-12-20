@@ -17,6 +17,17 @@ export const stacks = topic("python", "stack", [
       accepted: ["len(stack) == 0"],
     }),
     v("seed", "`start` is a starting node for an iterative DFS. Create `stack` holding just that node.", "start = 7", "stack is [7]", "stack = [start]", "stack == [7]"),
+    v("size", "`stack` is a list used as a stack. Get how many items are on it.", "stack = [4, 5, 6]", "gives 3", "len(stack)", "_ == 3"),
+    v("pop-into", "`stack` is a list used as a stack. Pop the top item off and store it in `top`.", "stack = [4, 5]", "top is 5, and stack becomes [4]", "top = stack.pop()", "top == 5 and stack == [4]"),
+    v("push-char", "`stack` is a stack of characters and `c` is a character. Push `c` onto it.", 'stack = ["("]\nc = "["', 'stack becomes ["(", "["]', "stack.append(c)", 'stack == ["(", "["]', {
+      explain: "There is no push method; it is append.",
+    }),
+    v("push-two", "`stack` is a list used as a stack. Push `x` and then `y`, so `y` ends up on top (2 lines).", "stack = [1]\nx = 2\ny = 3", "stack becomes [1, 2, 3]", "stack.append(x)\nstack.append(y)", "stack == [1, 2, 3]", {
+      explain: "append takes exactly one item; two pushes are two calls.",
+    }),
+    v("not-empty", "`stack` is a list used as a stack. Write an expression that is True when it has at least one item.", "stack = [9]", "gives True", "len(stack) > 0", "_ is True", {
+      accepted: ["bool(stack)", "len(stack) != 0", "len(stack) >= 1"],
+    }),
   ]),
 
   skill("stack-tuples", 2, { explain: "Stack entries are often tuples; push with double parentheses and unpack on pop." }, [
@@ -60,16 +71,15 @@ export const stacks = topic("python", "stack", [
 export const deques = topic("python", "deque", [
   skill("deque-create", 1, { explain: "deque comes from collections and takes an ITERABLE of starting items." }, [
     v("import", "Write the import line for `deque`, the double-ended queue.", "", "deque is available to use", DQ, 'deque.__module__ == "collections"'),
-    v("empty", "Create `q`, an empty deque. Include the import.", "", "q is an empty deque", DQ + "\nq = deque()", "type(q).__name__ == 'deque' and len(q) == 0"),
-    v("one-item", "`deque` is already imported and `root` is a single value. Create a deque named `q` that starts with just `root` in it.", DQ + "\nroot = 1", "q is deque([1])", "q = deque([root])", "type(q).__name__ == 'deque' and list(q) == [1]", {
+    v("empty", "Create `q`, an empty deque.", DQ, "q is an empty deque", "q = deque()", "type(q).__name__ == 'deque' and len(q) == 0"),
+    v("one-item", "`root` is a single value. Create a deque named `q` that starts with just `root` in it.", DQ + "\nroot = 1", "q is deque([1])", "q = deque([root])", "type(q).__name__ == 'deque' and list(q) == [1]", {
       explain: "deque(root) would try to iterate root; wrap it in a list.",
     }),
-    v("from-list", "`deque` is already imported and `nums` is a list. Create `q`, a deque holding the same items in the same order.", DQ + "\nnums = [1, 2, 3]", "q is deque([1, 2, 3])", "q = deque(nums)", "type(q).__name__ == 'deque' and list(q) == [1, 2, 3]"),
-    v("start-cell", "`deque` is already imported. Create `q`, a deque that starts with the single grid cell (0, 0) in it.", DQ, "q is deque([(0, 0)])", "q = deque([(0, 0)])", "type(q).__name__ == 'deque' and list(q) == [(0, 0)]", {
+    v("from-list", "`nums` is a list. Create `q`, a deque holding the same items in the same order.", DQ + "\nnums = [1, 2, 3]", "q is deque([1, 2, 3])", "q = deque(nums)", "type(q).__name__ == 'deque' and list(q) == [1, 2, 3]"),
+    v("start-cell", "Create `q`, a deque that starts with the single grid cell (0, 0) in it.", DQ, "q is deque([(0, 0)])", "q = deque([(0, 0)])", "type(q).__name__ == 'deque' and list(q) == [(0, 0)]", {
       explain: "deque((0, 0)) would hold two separate zeros; the cell tuple goes inside a list.",
     }),
-    v("node-and-depth", "`deque` is already imported and `root` is a tree root. Create `q`, a deque that starts with the single tuple of `root` and depth 0.", DQ + '\nroot = "r"', 'q is deque([("r", 0)])', "q = deque([(root, 0)])", 'list(q) == [("r", 0)]'),
-    v("maxlen", "`deque` is already imported and `k` is an int. Create `q`, an empty deque that never holds more than `k` items, dropping the oldest automatically.", DQ + "\nk = 3", "q is an empty deque with maxlen 3", "q = deque(maxlen=k)", "q.maxlen == 3 and len(q) == 0"),
+    v("node-and-depth", "`root` is a tree root. Create `q`, a deque that starts with the single tuple of `root` and depth 0.", DQ + '\nroot = "r"', 'q is deque([("r", 0)])', "q = deque([(root, 0)])", 'list(q) == [("r", 0)]'),
   ]),
 
   skill("deque-ends", 1, { explain: "A deque is O(1) at both ends: append / pop on the right, appendleft / popleft on the left." }, [
@@ -83,7 +93,25 @@ export const deques = topic("python", "deque", [
     v("pop", "`q` is a deque. Remove the item at the BACK and get that item back.", DQ + "\nq = deque([1, 2])", "gives 2, and q becomes deque([1])", "q.pop()", "_ == 2 and list(q) == [1]"),
     v("peek-front", "`q` is a deque. Look at the item at the front without removing it.", DQ + "\nq = deque([4, 5, 6])", "gives 4", "q[0]", "_ == 4 and len(q) == 3"),
     v("peek-back", "`q` is a deque. Look at the item at the back without removing it.", DQ + "\nq = deque([4, 5, 6])", "gives 6", "q[-1]", "_ == 6 and len(q) == 3"),
-    v("extend", "`q` is a deque and `nbrs` is a list. Add every item of `nbrs` to the back of `q`.", DQ + "\nq = deque([1])\nnbrs = [2, 3]", "q becomes deque([1, 2, 3])", "q.extend(nbrs)", "list(q) == [1, 2, 3]"),
+    v("extend", "`q` is a deque and `nbrs` is a list. Add every item of `nbrs` to the back of `q`. Call each item `x` (2 lines).", DQ + "\nq = deque([1])\nnbrs = [2, 3]", "q becomes deque([1, 2, 3])", "for x in nbrs:\n    q.append(x)", "list(q) == [1, 2, 3]", {
+      accepted: ["q.extend(nbrs)"],
+      explain: "append takes exactly one item, so adding many is a loop.",
+    }),
+  ]),
+
+  skill("queue-basic", 1, { explain: "A queue is a deque: append joins the end of the line, popleft takes from the front." }, [
+    v("enqueue", "`q` is a deque used as a queue. Put `x` at the end of the line.", DQ + "\nq = deque([1, 2])\nx = 3", "q becomes deque([1, 2, 3])", "q.append(x)", "list(q) == [1, 2, 3]"),
+    v("dequeue", "`q` is a deque used as a queue. Take the item at the front of the line off and get it back.", DQ + "\nq = deque([7, 8, 9])", "gives 7, and q becomes deque([8, 9])", "q.popleft()", "_ == 7 and list(q) == [8, 9]", {
+      explain: "popleft takes from the front; pop() would take from the back.",
+    }),
+    v("dequeue-into", "`q` is a deque used as a queue. Take the item at the front of the line off and store it in `node`.", DQ + "\nq = deque([7, 8])", "node is 7, and q becomes deque([8])", "node = q.popleft()", "node == 7 and list(q) == [8]"),
+    v("push-front", "`q` is a deque used as a queue. Put `x` at the FRONT of the line, ahead of everything else.", DQ + "\nq = deque([2, 3])\nx = 1", "q becomes deque([1, 2, 3])", "q.appendleft(x)", "list(q) == [1, 2, 3]"),
+    v("pop-back", "`q` is a deque used as a queue. Remove the item at the END of the line and store it in `last`.", DQ + "\nq = deque([2, 3, 4])", "last is 4, and q becomes deque([2, 3])", "last = q.pop()", "last == 4 and list(q) == [2, 3]"),
+    v("next-in-line", "`q` is a deque used as a queue. Look at the item that will come off next, without removing it.", DQ + "\nq = deque([5, 6])", "gives 5, and q stays deque([5, 6])", "q[0]", "_ == 5 and len(q) == 2"),
+    v("is-empty", "`q` is a deque used as a queue. Write an expression that is True when nothing is left in it.", DQ + "\nq = deque()", "gives True", "not q", "_ is True", {
+      accepted: ["len(q) == 0"],
+    }),
+    v("size", "`q` is a deque used as a queue. Get how many items are waiting in it.", DQ + "\nq = deque([4, 5, 6])", "gives 3", "len(q)", "_ == 3"),
   ]),
 
   skill("deque-bfs", 2, { explain: "BFS pops from the left and appends to the right; entries are usually tuples that are unpacked on the way out." }, [
@@ -95,10 +123,17 @@ export const deques = topic("python", "deque", [
     v("push-child", "`q` is a deque of tree nodes and `node` is a `TreeNode` that may or may not have a left child. Add the left child to the queue only when it exists (2 lines).", DQ + "\n" + TREE_NODE + "\nq = deque()\nnode = TreeNode(1, TreeNode(2))", "q holds the left child, the node with val 2", "if node.left:\n    q.append(node.left)", "len(q) == 1 and q[0].val == 2"),
   ]),
 
-  skill("deque-misc", 3, { explain: "A deque can also be indexed, rotated and converted like a list." }, [
-    v("rotate-right", "`q` is a deque. Rotate it one step to the right, so the last item becomes the first.", DQ + "\nq = deque([1, 2, 3])", "q becomes deque([3, 1, 2])", "q.rotate(1)", "list(q) == [3, 1, 2]"),
-    v("rotate-left", "`q` is a deque. Rotate it one step to the left, so the first item becomes the last.", DQ + "\nq = deque([1, 2, 3])", "q becomes deque([2, 3, 1])", "q.rotate(-1)", "list(q) == [2, 3, 1]", {
-      explain: "A negative argument rotates left.",
+  // Rare: kept under its old id, out of the level-1 deque cards.
+  skill("deque-create", 3, { explain: "A deque made with maxlen drops its oldest item by itself when a new one would make it too long." }, [
+    v("maxlen", "`k` is an int. Create `q`, an empty deque that never holds more than `k` items, dropping the oldest automatically.", DQ + "\nk = 3", "q is an empty deque with maxlen 3", "q = deque(maxlen=k)", "q.maxlen == 3 and len(q) == 0"),
+  ]).map((card) => ({ ...card, skill: "deque-misc" })),
+
+  skill("deque-misc", 3, { explain: "Rotating is a pop from one end pushed onto the other; a deque can also be indexed and converted like a list." }, [
+    v("rotate-right", "`q` is a deque. Rotate it one step to the right, so the last item becomes the first.", DQ + "\nq = deque([1, 2, 3])", "q becomes deque([3, 1, 2])", "q.appendleft(q.pop())", "list(q) == [3, 1, 2]", {
+      accepted: ["q.rotate(1)"],
+    }),
+    v("rotate-left", "`q` is a deque. Rotate it one step to the left, so the first item becomes the last.", DQ + "\nq = deque([1, 2, 3])", "q becomes deque([2, 3, 1])", "q.append(q.popleft())", "list(q) == [2, 3, 1]", {
+      accepted: ["q.rotate(-1)"],
     }),
     v("to-list", "`q` is a deque. Convert it to an ordinary list.", DQ + "\nq = deque([1, 2])", "gives [1, 2]", "list(q)", "_ == [1, 2] and type(_) is list"),
     v("drop-stale-front", "`q` is a deque of indexes for a sliding window of size `k`, and `i` is the current index. Remove the front index when it has fallen out of the window (2 lines).", DQ + "\nq = deque([0, 2, 3])\ni = 3\nk = 3", "q becomes deque([2, 3])", "if q[0] <= i - k:\n    q.popleft()", "list(q) == [2, 3]", {

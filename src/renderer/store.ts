@@ -1,20 +1,12 @@
 import { create } from "zustand";
 import { cards, tags as allTags } from "../cards";
-import { drawSession, drawWeak, record } from "../core/history";
+import { cleanHistory, drawSession, drawWeak, record } from "../core/history";
 import { sessionPool } from "../core/pool";
 import { answer, answerOnce, createQueue, MASTERY_STREAK, type QueueState } from "../core/queue";
 import { buildPatterns, focusCards, type PatternFilters } from "../core/search";
-import type { Card, History, Mode, Settings } from "../core/types";
-import { startRunner } from "../runner/runner";
-
-declare global {
-  interface Window {
-    api: {
-      read(name: "history" | "settings"): Promise<unknown>;
-      write(name: "history" | "settings", data: unknown): Promise<void>;
-    };
-  }
-}
+import type { Card, History, Mode, SessionLength, Settings } from "../core/types";
+import { type PyStatus, startRunner } from "../runner/runner";
+import { storage } from "./storage";
 
 export interface Session {
   id: number;
@@ -45,6 +37,7 @@ export interface BrowseState extends PatternFilters {
 
 export const FOCUS_ROUNDS = [3, 5, 10];
 const MODES: Mode[] = ["standard", "once", "weak"];
+const PROGRESS_VERSION = 1;
 
 const DEFAULT_SETTINGS: Settings = {
   mode: "standard",
@@ -63,10 +56,14 @@ interface State {
   browse: BrowseState;
   settings: Settings;
   history: History;
-  pyReady: boolean;
+  python: PyStatus;
   session: Session | null;
   init(): Promise<void>;
   updateSettings(patch: Partial<Settings>): void;
+  /** History and settings as the text of a backup file. */
+  exportProgress(): string;
+  /** Replaces history and settings with a backup file's. False, and nothing changes, if the text is not one. */
+  importProgress(text: string): boolean;
   start(): void;
   /** Drills every variant of the given patterns until each is right several times in a row. */
   startFocused(skillIds: string[]): void;
@@ -77,12 +74,24 @@ interface State {
   goHome(): void;
 }
 
+function cleanLength(raw: unknown): SessionLength | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { kind, n, seconds } = raw as Record<string, unknown>;
+  const positive = (x: unknown): x is number => typeof x === "number" && Number.isFinite(x) && x > 0;
+  if (kind === "count" && positive(n)) return { kind, n };
+  if (kind === "timed" && positive(seconds)) return { kind, seconds };
+  return null;
+}
+
 function cleanSettings(raw: unknown): Settings {
   const s = { ...DEFAULT_SETTINGS, ...(raw && typeof raw === "object" ? (raw as Partial<Settings>) : {}) };
   s.tags = Array.isArray(s.tags) ? s.tags.filter((t) => allTags.includes(t)) : [];
   s.levels = Array.isArray(s.levels) ? s.levels.filter((l) => [1, 2, 3].includes(l)) : [];
   s.mode = MODES.includes(s.mode) ? s.mode : DEFAULT_SETTINGS.mode;
   s.thinking = s.thinking === true;
+  s.strict = s.strict === true;
+  s.forceCorrection = s.forceCorrection === true;
+  s.length = cleanLength(s.length) ?? DEFAULT_SETTINGS.length;
   s.focusRounds = FOCUS_ROUNDS.includes(s.focusRounds) ? s.focusRounds : DEFAULT_SETTINGS.focusRounds;
   return s;
 }
@@ -93,23 +102,44 @@ export const useStore = create<State>((set, get) => ({
   browse: { query: "", topics: [], levels: [], statuses: [] },
   settings: DEFAULT_SETTINGS,
   history: {},
-  pyReady: false,
+  python: "loading",
   session: null,
 
   async init() {
-    const [history, settings] = await Promise.all([window.api.read("history"), window.api.read("settings")]);
-    set({
-      loaded: true,
-      history: history && typeof history === "object" ? (history as History) : {},
-      settings: cleanSettings(settings),
-    });
-    startRunner((pyReady) => set({ pyReady }));
+    const [history, settings] = await Promise.all([storage.read("history"), storage.read("settings")]);
+    set({ loaded: true, history: cleanHistory(history), settings: cleanSettings(settings) });
+    // Another tab answered a card: take its history so the two do not overwrite each other.
+    storage.watch("history", (raw) => set({ history: cleanHistory(raw) }));
+    startRunner((python) => set({ python }));
   },
 
   updateSettings(patch) {
     const settings = { ...get().settings, ...patch };
     set({ settings });
-    void window.api.write("settings", settings);
+    void storage.write("settings", settings);
+  },
+
+  exportProgress() {
+    const { history, settings } = get();
+    return JSON.stringify({ version: PROGRESS_VERSION, history, settings });
+  },
+
+  importProgress(text) {
+    let file: unknown;
+    try {
+      file = JSON.parse(text);
+    } catch {
+      return false;
+    }
+    if (!file || typeof file !== "object") return false;
+    const { version, history: rawHistory, settings: rawSettings } = file as Record<string, unknown>;
+    if (version !== PROGRESS_VERSION || !rawHistory || typeof rawHistory !== "object") return false;
+    const history = cleanHistory(rawHistory);
+    const settings = cleanSettings(rawSettings);
+    set({ history, settings });
+    void storage.write("history", history);
+    void storage.write("settings", settings);
+    return true;
   },
 
   start() {
@@ -203,7 +233,7 @@ export const useStore = create<State>((set, get) => ({
         missed: correct || session.missed.includes(id) ? session.missed : [...session.missed, id],
       },
     });
-    void window.api.write("history", nextHistory);
+    void storage.write("history", nextHistory);
   },
 
   finish() {

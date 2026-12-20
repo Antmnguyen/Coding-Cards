@@ -1,4 +1,4 @@
-// Writes audit.tsv: every card with its idea count, for RECALL_AUDIT_PLAN.md.
+// Writes audit.tsv: every card with its idea count, for plan/cards/RECALL_AUDIT_PLAN.md.
 // Usage: node scripts/audit.mjs [topic ...]   (topics also print to the terminal)
 import { build } from "esbuild";
 import { mkdtemp, writeFile } from "node:fs/promises";

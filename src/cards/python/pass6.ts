@@ -92,7 +92,7 @@ export const iterationRecall = topic("python", "iteration", [
     v("strings", '`zip_longest` is already imported. `s` is longer than `t`. Pair their characters by position without dropping any, filling the gaps with "-". Leave the result as an iterator.', IT("zip_longest") + '\ns = "abc"\nt = "x"', 'gives the pairs ("a", "x"), ("b", "-"), ("c", "-")', 'zip_longest(s, t, fillvalue="-")', 'list(_) == [("a", "x"), ("b", "-"), ("c", "-")]'),
   ]),
 
-  skill("map-filter-lambda", 2, { explain: "The function comes first and the data second; the result is a lazy iterator until something consumes it." }, [
+  skill("map-filter-lambda", 3, { explain: "The function comes first and the data second; the result is a lazy iterator until something consumes it." }, [
     v("map", "`nums` is a list of numbers. Using `map` and a lambda, double every item. Leave the result as a map object. Call each item `x`.", "nums = [1, 2]", "gives the values 2, 4", "map(lambda x: x * 2, nums)", "list(_) == [2, 4]"),
     v("filter", "`nums` is a list of numbers. Using `filter` and a lambda, keep the items greater than 0. Leave the result as a filter object. Call each item `x`.", "nums = [3, -1, 2]", "gives the values 3, 2", "filter(lambda x: x > 0, nums)", "list(_) == [3, 2]"),
     v("map-words", "`words` is a list of strings. Using `map` and a lambda, get the first character of every word. Leave the result as a map object. Call each word `w`.", 'words = ["ab", "cd"]', 'gives the values "a", "c"', "map(lambda w: w[0], words)", 'list(_) == ["a", "c"]'),
@@ -209,10 +209,16 @@ export const gridsRecall = topic("python", "grids", [
     }),
   ]),
 
-  skill("grid-fold", 2, { explain: "map applies a function to every row; the outer call then combines the per-row results." }, [
-    v("total", "`grid` is a list of lists of numbers. Get the sum of every cell, using `map`.", "grid = [[1, 2], [3, 4]]", "gives 10", "sum(map(sum, grid))", "_ == 10"),
-    v("max", "`grid` is a list of lists of numbers. Get the largest cell, using `map`.", "grid = [[1, 7], [3, 4]]", "gives 7", "max(map(max, grid))", "_ == 7"),
-    v("min", "`grid` is a list of lists of numbers. Get the smallest cell, using `map`.", "grid = [[5, 7], [3, 4]]", "gives 3", "min(map(min, grid))", "_ == 3"),
+  skill("grid-fold", 2, { explain: "A question about every cell is a loop over the rows that folds each row into a running value." }, [
+    v("total", "`grid` is a list of lists of numbers and `total` starts at 0. Add the sum of every row to `total`. Call each row `row` (2 lines).", "grid = [[1, 2], [3, 4]]\ntotal = 0", "total becomes 10", "for row in grid:\n    total += sum(row)", "total == 10", {
+      accepted: ["total = sum(map(sum, grid))", "total = sum(sum(row) for row in grid)"],
+    }),
+    v("max", "`grid` is a list of lists of numbers and `best` starts as its first cell. Make `best` the largest cell in the grid. Call each row `row` (2 lines).", "grid = [[1, 7], [3, 4]]\nbest = grid[0][0]", "best becomes 7", "for row in grid:\n    best = max(best, max(row))", "best == 7", {
+      accepted: ["best = max(map(max, grid))", "best = max(max(row) for row in grid)"],
+    }),
+    v("min", "`grid` is a list of lists of numbers and `best` starts as its last cell. Make `best` the smallest cell in the grid. Call each row `row` (2 lines).", "grid = [[5, 7], [3, 4]]\nbest = grid[-1][-1]", "best becomes 3", "for row in grid:\n    best = min(best, min(row))", "best == 3", {
+      accepted: ["best = min(map(min, grid))", "best = min(min(row) for row in grid)"],
+    }),
   ]),
 ]);
 

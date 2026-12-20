@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { drawSession, drawWeak, isWeak, pickWeighted, record, tagStats, weight } from "../src/core/history";
+import { cleanHistory, drawSession, drawWeak, isWeak, pickWeighted, record, tagStats, weight } from "../src/core/history";
 import type { Card, History } from "../src/core/types";
 
 const NOW = 1_800_000_000_000;
@@ -144,5 +144,39 @@ describe("tagStats", () => {
     expect(tagStats([card], replay([true]))[0]!.mastered).toBe(0);
     expect(tagStats([card], replay([true, true]))[0]!.mastered).toBe(1);
     expect(tagStats([card], replay([true, true, false]))[0]!.mastered).toBe(0);
+  });
+});
+
+describe("cleanHistory", () => {
+  const entry = { attempts: 3, correct: 2, streak: 1, lastSeen: NOW, lastMiss: NOW - DAY, avgMs: 1500 };
+
+  it("keeps a valid history as it is", () => {
+    const history = { a: entry, b: { ...entry, attempts: 9 } };
+    expect(cleanHistory(history)).toEqual(history);
+    expect(cleanHistory(JSON.parse(JSON.stringify(replay([true, false]))))).toEqual(replay([true, false]));
+  });
+
+  it("drops entries that are not six finite numbers, and fields it does not know", () => {
+    const raw = {
+      good: { ...entry, extra: "x" },
+      missing: { attempts: 1, correct: 1 },
+      text: { ...entry, streak: "2" },
+      nan: { ...entry, avgMs: NaN },
+      infinite: { ...entry, lastSeen: Infinity },
+      empty: null,
+      list: [1, 2, 3],
+      number: 7,
+    };
+    expect(cleanHistory(raw)).toEqual({ good: entry });
+  });
+
+  it("does not let a stored key reach the prototype", () => {
+    const cleaned = cleanHistory(JSON.parse(`{"__proto__": ${JSON.stringify(entry)}}`));
+    expect(Object.getPrototypeOf(cleaned)).toBe(Object.prototype);
+    expect(({} as Record<string, unknown>)["attempts"]).toBeUndefined();
+  });
+
+  it("gives an empty history for anything that is not an object", () => {
+    for (const raw of [null, undefined, [entry], "history", 5, true]) expect(cleanHistory(raw)).toEqual({});
   });
 });

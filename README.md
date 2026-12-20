@@ -33,4 +33,4 @@ npm install
 npm start
 ```
 
-To build the exe and publish a new release, see [UPDATE.md](UPDATE.md).
+To build the exe and publish a new release, see [plan/publish/UPDATE.md](plan/publish/UPDATE.md).

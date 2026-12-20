@@ -29,7 +29,7 @@ function operators(line: string): number {
 }
 
 /**
- * Rough count of the ideas stacked in an answer, following the table in CARD_RULES.md.
+ * Rough count of the ideas stacked in an answer, following the table in plan/cards/CARD_RULES.md.
  * Used by the card tests and scripts/audit.mjs; a card it gets wrong is listed in
  * COUNTED_BY_HAND in src/cards/thinking.ts.
  */

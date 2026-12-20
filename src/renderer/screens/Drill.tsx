@@ -16,7 +16,7 @@ export function Drill() {
   const session = useStore((s) => s.session)!;
   const settings = useStore((s) => s.settings);
   const history = useStore((s) => s.history);
-  const pyReady = useStore((s) => s.pyReady);
+  const python = useStore((s) => s.python);
   const recordAnswer = useStore((s) => s.recordAnswer);
   const finish = useStore((s) => s.finish);
   const goHome = useStore((s) => s.goHome);
@@ -228,7 +228,7 @@ export function Drill() {
         <span>shift+enter new line</span>
         <span>ctrl+f focus pattern</span>
         <span>esc quit</span>
-        <span>{settings.strict ? "strict" : pyReady ? "smart + run" : "smart + run (python loading)"}</span>
+        <span>{settings.strict ? "strict" : python === "ready" ? "smart + run" : `smart + run (python ${python === "failed" ? "failed, reload the page" : "loading"})`}</span>
       </footer>
     </main>
   );

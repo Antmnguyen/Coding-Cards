@@ -23,6 +23,24 @@ export function record(history: History, id: string, correct: boolean, ms: numbe
   };
 }
 
+const FIELDS = ["attempts", "correct", "streak", "lastSeen", "lastMiss", "avgMs"] as const;
+
+/**
+ * Makes a history out of anything that was loaded from disk, browser storage or an
+ * imported file: entries with all six fields as finite numbers are kept, the rest dropped.
+ */
+export function cleanHistory(raw: unknown): History {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const entries: [string, CardHistory][] = [];
+  for (const [id, value] of Object.entries(raw)) {
+    if (!value || typeof value !== "object") continue;
+    const h = value as Record<string, unknown>;
+    if (!FIELDS.every((f) => Number.isFinite(h[f]))) continue;
+    entries.push([id, Object.fromEntries(FIELDS.map((f) => [f, h[f]])) as unknown as CardHistory]);
+  }
+  return Object.fromEntries(entries);
+}
+
 /** How strongly a card should be favoured when drawing a session. */
 export function weight(h: CardHistory | undefined, now: number): number {
   if (!h || h.attempts === 0) return UNSEEN_WEIGHT;

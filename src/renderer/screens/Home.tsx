@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { cards, groups } from "../../cards";
 import { tagStats, weakPool, worstCards } from "../../core/history";
 import { sessionPool } from "../../core/pool";
@@ -43,11 +43,31 @@ interface Item {
 export function Home() {
   const settings = useStore((s) => s.settings);
   const history = useStore((s) => s.history);
-  const pyReady = useStore((s) => s.pyReady);
+  const python = useStore((s) => s.python);
   const update = useStore((s) => s.updateSettings);
   const start = useStore((s) => s.start);
   const openBrowse = useStore((s) => s.openBrowse);
+  const exportProgress = useStore((s) => s.exportProgress);
+  const importProgress = useStore((s) => s.importProgress);
   const [focus, setFocus] = useState({ row: 0, col: 0 });
+  const [progressNote, setProgressNote] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function downloadProgress() {
+    const url = URL.createObjectURL(new Blob([exportProgress()], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "codingcards-progress.json";
+    link.click();
+    URL.revokeObjectURL(url);
+    setProgressNote("");
+  }
+
+  async function loadProgress(file: File | undefined) {
+    if (!file) return;
+    const ok = importProgress(await file.text().catch(() => ""));
+    setProgressNote(ok ? "progress imported" : "that file is not a codingcards progress file; nothing was changed");
+  }
 
   const rows: { name: string; items: Item[] }[] = [
     { name: "topics", items: [{ label: "all", active: settings.tags.length === 0, run: () => update({ tags: [] }) }] },
@@ -130,7 +150,9 @@ export function Home() {
 
   return (
     <main className="home">
+      <p className="touch-note">codingcards needs a keyboard</p>
       <h1>codingcards</h1>
+      <p className="tagline">python syntax flashcards for coding interviews: read the prompt, type the code</p>
       <div className="config">
         {rows.map((row, r) => (
           <div className="config-row" key={row.name}>
@@ -205,12 +227,35 @@ export function Home() {
         </section>
       )}
 
+      <div className="progress">
+        <button className="link" tabIndex={-1} onClick={downloadProgress}>
+          export progress
+        </button>
+        <button className="link" tabIndex={-1} onClick={() => fileRef.current?.click()}>
+          import progress
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => {
+            void loadProgress(e.target.files?.[0]);
+            // Cleared so choosing the same file again still fires a change.
+            e.target.value = "";
+          }}
+        />
+        {progressNote && <span>{progressNote}</span>}
+      </div>
+
       <footer>
         <span>arrows move</span>
         <span>space select</span>
         <span>enter start</span>
         <span>/ browse patterns</span>
-        <span className={pyReady ? "ok" : ""}>{pyReady ? "python ready" : "python loading"}</span>
+        <span className={python === "ready" ? "ok" : ""}>
+          {python === "failed" ? "python failed to load, reload the page" : `python ${python}`}
+        </span>
       </footer>
     </main>
   );

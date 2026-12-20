@@ -6,6 +6,9 @@
   "main": "dist/main.js",
   "scripts": {
     "build": "node build.mjs",
+    "build:web": "node build.mjs web",
+    "preview:web": "npx serve dist-web",
+    "deploy:web": "npx vercel deploy dist-web --prod",
     "start": "node build.mjs && electron .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

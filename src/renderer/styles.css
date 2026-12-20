@@ -367,6 +367,44 @@ td.num {
   font-weight: 400;
 }
 
+.progress {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.link {
+  padding: 0;
+  color: var(--dim);
+  text-decoration: underline;
+}
+
+.link:hover {
+  color: var(--text);
+}
+
+.tagline {
+  margin: 0;
+  color: var(--dim);
+}
+
+/* Shown only where the main way of pointing is a finger. */
+.touch-note {
+  display: none;
+  margin: 0;
+  font-size: 12px;
+  color: var(--bad);
+  text-align: center;
+}
+
+@media (pointer: coarse) {
+  .touch-note {
+    display: block;
+  }
+}
+
 /* Pattern browser */
 
 .browse {

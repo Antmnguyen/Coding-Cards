@@ -198,12 +198,13 @@ export const conversion = topic("python", "conversion", [
   ]),
 
   skill("convert-each", 2, { explain: "To convert every item, map the conversion over the list or use a comprehension." }, [
-    v("strs-to-ints", "`strs` is a list of digit strings. Get a list of the same values as ints.", 'strs = ["1", "20"]', "gives [1, 20]", "list(map(int, strs))", "_ == [1, 20]", {
-      accepted: ["[int(x) for x in strs]", "[int(s) for s in strs]"],
-      explain: "map returns an iterator; wrap it in list().",
+    v("strs-to-ints", "`strs` is a list of digit strings. Get a list of the same values as ints. Call each string `s`.", 'strs = ["1", "20"]', "gives [1, 20]", "[int(s) for s in strs]", "_ == [1, 20]", {
+      accepted: ["list(map(int, strs))"],
+      explain: "int is called once per item; the comprehension spells that loop out.",
     }),
-    v("ints-to-strs", "`nums` is a list of ints. Get a list of the same values as strings.", "nums = [1, 20]", 'gives ["1", "20"]', "list(map(str, nums))", '_ == ["1", "20"]', {
-      accepted: ["[str(x) for x in nums]", "[str(n) for n in nums]"],
+    v("ints-to-strs", "`nums` is a list of ints. Get a list of the same values as strings. Call each int `x`.", "nums = [1, 20]", 'gives ["1", "20"]', "[str(x) for x in nums]", '_ == ["1", "20"]', {
+      accepted: ["list(map(str, nums))"],
+      explain: "str is called once per item; the comprehension spells that loop out.",
     }),
     v("rows-to-char-lists", "`board` is a list of strings, one per row. Convert it to a list of lists of single characters so cells can be changed. Call each string `row`.", 'board = ["ab", "cd"]', 'gives [["a", "b"], ["c", "d"]]', "[list(row) for row in board]", '_ == [["a", "b"], ["c", "d"]]', {
       accepted: ["list(map(list, board))"],

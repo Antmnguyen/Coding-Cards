@@ -77,8 +77,8 @@ export const strings = topic("python", "strings", [
     v("chars", "`path` is a list of single characters. Glue them into one string with nothing between them.", 'path = ["a", "b"]', 'gives "ab"', '"".join(path)', '_ == "ab"'),
     v("words", "`words` is a list of strings. Join them into one string with a single space between each.", 'words = ["hi", "yo"]', 'gives "hi yo"', '" ".join(words)', '_ == "hi yo"'),
     v("comma", "`parts` is a list of strings. Join them into one string with a comma between each.", 'parts = ["a", "b", "c"]', 'gives "a,b,c"', '",".join(parts)', '_ == "a,b,c"'),
-    v("ints", "`nums` is a list of ints. Join them into one string of digits with nothing between them.", "nums = [1, 2, 3]", 'gives "123"', '"".join(map(str, nums))', '_ == "123"', {
-      accepted: ['"".join(str(x) for x in nums)'],
+    v("ints", "`nums` is a list of ints. Join them into one string of digits with nothing between them. Call each int `x`.", "nums = [1, 2, 3]", 'gives "123"', '"".join(str(x) for x in nums)', '_ == "123"', {
+      accepted: ['"".join(map(str, nums))'],
       explain: "join raises TypeError on ints; convert each one with str first.",
     }),
     v("reverse-words", "`s` is a sentence as a string. Get the sentence with its words in reverse order, separated by single spaces.", 's = "the sky is blue"', 'gives "blue is sky the"', '" ".join(s.split()[::-1])', '_ == "blue is sky the"', {
@@ -195,6 +195,13 @@ export const strings = topic("python", "strings", [
     }),
   ]),
 
+  // Rare: kept under its old id, out of the everyday cards.
+  skill("str-format", 3, { explain: "zfill pads a string with leading zeros to a width." }, [
+    v("zero-pad", "`n` is an int. Format it as a string padded with leading zeros to a width of 3.", "n = 7", 'gives "007"', "str(n).zfill(3)", '_ == "007"', {
+      accepted: ['f"{n:03d}"', 'f"{n:03}"'],
+    }),
+  ]).map((card) => ({ ...card, skill: "str-rare" })),
+
   skill("str-format", 2, { explain: "An f-string evaluates whatever is inside the braces." }, [
     v("values", "`name` is a string and `age` is an int. Using an f-string, build the text of the name, the word is, and the age, separated by spaces.", 'name = "Ada"\nage = 36', 'gives "Ada is 36"', 'f"{name} is {age}"', '_ == "Ada is 36"', {
       explain: "The f goes before the opening quote; no str() needed inside the braces.",
@@ -203,9 +210,6 @@ export const strings = topic("python", "strings", [
     v("decimals", "`x` is a float. Format it as a string with exactly 2 digits after the decimal point.", "x = 3.14159", 'gives "3.14"', 'f"{x:.2f}"', '_ == "3.14"', {
       accepted: ['format(x, ".2f")'],
       explain: "The format spec goes after a colon: .2f is two decimals.",
-    }),
-    v("zero-pad", "`n` is an int. Format it as a string padded with leading zeros to a width of 3.", "n = 7", 'gives "007"', "str(n).zfill(3)", '_ == "007"', {
-      accepted: ['f"{n:03d}"', 'f"{n:03}"'],
     }),
   ]),
 

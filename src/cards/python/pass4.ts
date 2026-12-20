@@ -48,6 +48,11 @@ export const classesMore = topic("python", "classes", [
 ]);
 
 export const objectsMore = topic("python", "objects", [
+  // Rare: kept under its old id, out of the everyday cards.
+  skill("obj-more", 3, { explain: "copy.copy makes a new object with the same field values." }, [
+    v("shallow-copy", "`p` is a `Point`. Create `p2`, a separate object with the same field values, using the copy module. Include the import.", POINT + "\np = Point(1, 2)", "p2 has the same fields but is a different object", "import copy\np2 = copy.copy(p)", "p2 is not p and (p2.x, p2.y) == (1, 2)"),
+  ]).map((card) => ({ ...card, skill: "obj-rare" })),
+
   skill("obj-more", 2, { explain: "Everything that works on a list of numbers works on a list of objects once you name the field." }, [
     v("field-set", "`points` is a list of `Point` objects. Get the SET of distinct `y` values among them. Call each object `p`.", POINTS, "gives {2, 5}", "{p.y for p in points}", "_ == {2, 5}"),
     v("any-match", "`points` is a list of `Point` objects. Write an expression that is True when any of them has an `x` of 3. Call each object `p`.", POINTS, "gives True", "any(p.x == 3 for p in points)", "_ is True"),
@@ -58,7 +63,6 @@ export const objectsMore = topic("python", "objects", [
     v("update-via-dict", "`by_name` is a dictionary whose values are `Point` objects. Add 1 to the `x` field of the point stored under `k`.", POINT + '\nby_name = {"p": Point(4, 5)}\nk = "p"', "that point's x becomes 5", "by_name[k].x += 1", 'by_name["p"].x == 5'),
     v("same-fields-lists", "`a` and `b` are lists of `Point` objects with no equality defined. Write an expression that is True when they hold points with the same coordinates in the same order. Call each object `p`.", POINT + "\na = [Point(1, 2)]\nb = [Point(1, 2)]", "gives True, although a == b is False", "[(p.x, p.y) for p in a] == [(p.x, p.y) for p in b]", "_ is True"),
     v("queue-of-nodes", "`q` is a deque of `ListNode` objects. Take the next node off the front and get its value, in one expression.", DQ + "\n" + LIST_NODE + "\nq = deque([ListNode(7), ListNode(8)])", "gives 7, and q has 1 node left", "q.popleft().val", "_ == 7 and len(q) == 1"),
-    v("shallow-copy", "`p` is a `Point`. Create `p2`, a separate object with the same field values, using the copy module. Include the import.", POINT + "\np = Point(1, 2)", "p2 has the same fields but is a different object", "import copy\np2 = copy.copy(p)", "p2 is not p and (p2.x, p2.y) == (1, 2)"),
   ]),
 ]);
 
@@ -114,8 +118,8 @@ export const treesMore = topic("python", "trees", [
     v("append-recurse-pop", "`root` is a tree of `TreeNode` objects. Inside `dfs` below, `path` holds the values from the root to the parent. Add this node's value, recurse into both children, then remove it again (3 lines, with the two recursive calls on one line separated by a semicolon).", TREE, 'res ends up ["1->2->4", "1->3"]', "path.append(node.val)\ndfs(node.left); dfs(node.right)\npath.pop()", 'res == ["1->2->4", "1->3"]', {
       template: 'res = []\npath = []\ndef dfs(node):\n    if not node:\n        return\n    if not node.left and not node.right:\n        res.append("->".join(map(str, path + [node.val])))\n    {answer}\n\ndfs(root)',
     }),
-    v("path-string", "`path` is a list of ints from the root to a leaf. Build the string of them joined by an arrow.", "path = [1, 2, 4]", 'gives "1->2->4"', '"->".join(map(str, path))', '_ == "1->2->4"', {
-      accepted: ['"->".join(str(x) for x in path)'],
+    v("path-string", "`path` is a list of ints from the root to a leaf. Build the string of them joined by an arrow. Call each int `x`.", "path = [1, 2, 4]", 'gives "1->2->4"', '"->".join(str(x) for x in path)', '_ == "1->2->4"', {
+      accepted: ['"->".join(map(str, path))'],
     }),
     v("leaf-test-line", "`node` is a `TreeNode`. Write the `if` line whose block runs only when `node` is a leaf.", TREE_NODE + "\nnode = TreeNode(4)", 'out ends up "yes"', "if not node.left and not node.right:", 'out == "yes"', {
       ...IF,

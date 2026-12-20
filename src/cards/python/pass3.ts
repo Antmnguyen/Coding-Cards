@@ -5,14 +5,18 @@ import { skill, topic, v } from "../topic";
 const CNT = "from collections import Counter";
 
 export const listsMore = topic("python", "lists", [
+  // Rare: kept under its old id, out of the everyday cards.
+  skill("list-questions", 3, { explain: "index takes a second argument: where the search starts." }, [
+    v("index-after", "`nums` is a list. Get the index of the next occurrence of `x` AFTER index `i`.", "nums = [5, 6, 5, 6]\nx = 5\ni = 0", "gives 2", "nums.index(x, i + 1)", "_ == 2", {
+      explain: "The second argument of index is where the search starts.",
+    }),
+  ]).map((card) => ({ ...card, skill: "list-rare" })),
+
   skill("list-questions", 2, { explain: "Most questions about a whole list are one built-in call, often with a generator inside." }, [
     v("second-largest", "`nums` is a list of distinct numbers. Using sorting, get the second largest.", "nums = [4, 9, 1, 7]", "gives 7", "sorted(nums)[-2]", "_ == 7", {
       accepted: ["sorted(nums, reverse=True)[1]"],
     }),
     v("kth-from-end", "`nums` is a list and `k` is a positive int. Get the item that is `k` places from the end, where 1 means the last item.", "nums = [5, 6, 7, 8]\nk = 2", "gives 7", "nums[-k]", "_ == 7"),
-    v("index-after", "`nums` is a list. Get the index of the next occurrence of `x` AFTER index `i`.", "nums = [5, 6, 5, 6]\nx = 5\ni = 0", "gives 2", "nums.index(x, i + 1)", "_ == 2", {
-      explain: "The second argument of index is where the search starts.",
-    }),
     v("count-even", "`nums` is a list of ints. Count how many are even. Call each item `x`.", "nums = [1, 2, 4, 5]", "gives 2", "sum(x % 2 == 0 for x in nums)", "_ == 2", {
       accepted: ["sum(1 for x in nums if x % 2 == 0)", "len([x for x in nums if x % 2 == 0])"],
     }),
@@ -21,7 +25,10 @@ export const listsMore = topic("python", "lists", [
     }),
     v("ends-equal", "`nums` is a non-empty list. Write an expression that is True when its first and last items are equal.", "nums = [4, 1, 4]", "gives True", "nums[0] == nums[-1]", "_ is True"),
     v("in-rest", "`nums` is a list. Write an expression that is True when `x` appears somewhere from index `i` onwards.", "nums = [7, 1, 2]\nx = 7\ni = 1", "gives False", "x in nums[i:]", "_ is False"),
-    v("product", "The `math` module is imported and `nums` is a list of numbers. Get the product of all of them.", "import math\nnums = [1, 2, 3, 4]", "gives 24", "math.prod(nums)", "_ == 24"),
+    v("product", "`nums` is a list of numbers and `total` starts at 1. Multiply `total` by every number. Call each number `x` (2 lines).", "nums = [1, 2, 3, 4]\ntotal = 1", "total becomes 24", "for x in nums:\n    total *= x", "total == 24", {
+      accepted: ["import math\ntotal = math.prod(nums)"],
+      explain: "A product starts at 1, not 0, or every step stays 0.",
+    }),
     v("sum-with-start", "`nums` is a list of numbers and `base` is a starting amount. Get `base` plus the total of the list, in one call.", "nums = [1, 2, 3]\nbase = 100", "gives 106", "sum(nums, base)", "_ == 106", {
       accepted: ["base + sum(nums)", "sum(nums) + base"],
       explain: "The second argument of sum is the starting value.",
@@ -45,8 +52,8 @@ export const listsMore = topic("python", "lists", [
     v("append-repeated", "`res` is a list. Add `count` copies of the value `x` to the end of it.", "res = [1]\nx = 7\ncount = 3", "res becomes [1, 7, 7, 7]", "res += [x] * count", "res == [1, 7, 7, 7]", {
       accepted: ["res.extend([x] * count)"],
     }),
-    v("extend-range", "`nums` is a list and `n` is an int. Add the ints 0 up to `n - 1` to the end of it.", "nums = [9]\nn = 3", "nums becomes [9, 0, 1, 2]", "nums.extend(range(n))", "nums == [9, 0, 1, 2]", {
-      accepted: ["nums += range(n)", "nums += list(range(n))"],
+    v("extend-range", "`nums` is a list and `n` is an int. Add the ints 0 up to `n - 1` to the end of it. Call each int `i` (2 lines).", "nums = [9]\nn = 3", "nums becomes [9, 0, 1, 2]", "for i in range(n):\n    nums.append(i)", "nums == [9, 0, 1, 2]", {
+      accepted: ["nums.extend(range(n))", "nums += range(n)"],
     }),
     v("reverse-segment", "`nums` is a list and `i`, `j` are indexes. Reverse just the stretch from `i` through `j`, both included, in place.", "nums = [1, 2, 3, 4, 5]\ni = 1\nj = 3", "nums becomes [1, 4, 3, 2, 5]", "nums[i:j + 1] = nums[i:j + 1][::-1]", "nums == [1, 4, 3, 2, 5]", {
       accepted: ["nums[i:j + 1] = reversed(nums[i:j + 1])"],
@@ -120,12 +127,12 @@ export const setsMore = topic("python", "sets", [
     v("land-cells", "`grid` is a list of lists of 0s and 1s, `rows` by `cols`. Build the SET of (row, col) tuples of every cell that holds a 1. Use `r` and `c`.", "grid = [[1, 0], [0, 1]]\nrows = 2\ncols = 2", "gives {(0, 0), (1, 1)}", "{(r, c) for r in range(rows) for c in range(cols) if grid[r][c] == 1}", "_ == {(0, 0), (1, 1)} and type(_) is set"),
   ]),
 
-  skill("set-more-ops", 3, { explain: "The method forms of the set operations accept several arguments, so a list of sets can be spread into them." }, [
-    v("intersect-many", "`groups` is a list of sets. Get the set of items that appear in EVERY one of them.", "groups = [{1, 2, 3}, {2, 3}, {3, 4}]", "gives {3}", "set.intersection(*groups)", "_ == {3}", {
-      accepted: ["groups[0].intersection(*groups[1:])"],
+  skill("set-more-ops", 3, { explain: "Combining a list of sets is a loop with |= or &=, one set at a time." }, [
+    v("intersect-many", "`groups` is a list of sets and `out` starts as a copy of the first one. Narrow `out` down to the items that appear in EVERY set. Call each set `g` (2 lines).", "groups = [{1, 2, 3}, {2, 3}, {3, 4}]\nout = set(groups[0])", "out becomes {3}", "for g in groups:\n    out &= g", "out == {3}", {
+      accepted: ["out = set.intersection(*groups)"],
     }),
-    v("union-many", "`groups` is a list of sets. Get the set of items that appear in ANY of them.", "groups = [{1}, {2}, {2, 3}]", "gives {1, 2, 3}", "set().union(*groups)", "_ == {1, 2, 3}", {
-      accepted: ["set.union(*groups)"],
+    v("union-many", "`groups` is a list of sets and `out` is an empty set. Grow `out` to hold every item that appears in ANY of them. Call each set `g` (2 lines).", "groups = [{1}, {2}, {2, 3}]\nout = set()", "out becomes {1, 2, 3}", "for g in groups:\n    out |= g", "out == {1, 2, 3}", {
+      accepted: ["out = set().union(*groups)"],
     }),
     v("frozen-member", "`groups` is a set of sets, which must be stored as frozensets. Add the pair of `a` and `b` as one unordered group.", "groups = set()\na = 1\nb = 2", "groups holds one frozenset of 1 and 2", "groups.add(frozenset((a, b)))", "groups == {frozenset({1, 2})}", {
       accepted: ["groups.add(frozenset([a, b]))", "groups.add(frozenset({a, b}))"],

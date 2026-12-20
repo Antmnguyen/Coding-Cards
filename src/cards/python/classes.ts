@@ -152,6 +152,13 @@ export const objects = topic("python", "objects", [
     }),
   ]),
 
+  // Rare: kept under its old id, out of the everyday cards.
+  skill("obj-compare", 3, { explain: "getattr(object, name, default) never raises when a default is given." }, [
+    v("getattr-default", "`obj` is an object that may or may not have a `val` field. Get its `val`, or 0 when the field does not exist.", "class Thing:\n    pass\nobj = Thing()", "gives 0", 'getattr(obj, "val", 0)', "_ == 0", {
+      explain: "getattr(object, name, default) never raises when a default is given.",
+    }),
+  ]).map((card) => ({ ...card, skill: "obj-rare" })),
+
   skill("obj-compare", 2, { explain: "`is` asks whether two names refer to the same object; use it for None and for node identity." }, [
     v("same-node", "`slow` and `fast` are pointers into a linked list. Write an expression that is True when they are pointing at the very same node.", LIST_NODE + "\nslow = ListNode(1)\nfast = slow", "gives True", "slow is fast", "_ is True", {
       accepted: ["slow == fast"],
@@ -159,9 +166,6 @@ export const objects = topic("python", "objects", [
     }),
     v("has-next", "`node` is a `ListNode`. Write an expression that is True when it has NO following node.", LIST_NODE + "\nnode = ListNode(1)", "gives True", "node.next is None", "_ is True", {
       accepted: ["not node.next"],
-    }),
-    v("getattr-default", "`obj` is an object that may or may not have a `val` field. Get its `val`, or 0 when the field does not exist.", "class Thing:\n    pass\nobj = Thing()", "gives 0", 'getattr(obj, "val", 0)', "_ == 0", {
-      explain: "getattr(object, name, default) never raises when a default is given.",
     }),
     v("safe-field", "`node` is a `ListNode` or None. In one expression, get its `val`, or -1 when `node` is None.", LIST_NODE + "\nnode = None", "gives -1", "node.val if node else -1", "_ == -1", {
       accepted: ["node.val if node is not None else -1"],

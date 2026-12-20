@@ -53,13 +53,17 @@ export const sorting = topic("python", "sorting", [
     }),
   ]),
 
+  // Rare: kept under its old id, out of the everyday cards.
+  skill("sort-objects", 3, { explain: "attrgetter is a ready-made key function; a lambda does the same job." }, [
+    v("attrgetter", "`points` is a list of `Point` objects. Get a sorted copy ordered by the `x` field, using `attrgetter` instead of a lambda. Include the import.", POINTS, "gives the points with x = 1, 2, 3 in that order", 'from operator import attrgetter\nsorted(points, key=attrgetter("x"))', "[p.x for p in _] == [1, 2, 3]", {
+      explain: 'attrgetter("x") is a ready-made function that returns item.x.',
+    }),
+  ]).map((card) => ({ ...card, skill: "sort-rare" })),
+
   skill("sort-objects", 2, { explain: "Objects have no natural order; give sorted a key that reads the field to sort by." }, [
     v("by-field", "`points` is a list of `Point` objects. Get a sorted copy ordered by the `x` field. Call each object `p`.", POINTS, "gives the points with x = 1, 2, 3 in that order", "sorted(points, key=lambda p: p.x)", "[p.x for p in _] == [1, 2, 3]"),
     v("in-place-desc", "`points` is a list of `Point` objects. Sort it in place by the `y` field, largest first. Call each object `p`.", POINTS, "points is reordered so y runs 2, 1, 0", "points.sort(key=lambda p: p.y, reverse=True)", "[p.y for p in points] == [2, 1, 0]"),
     v("two-fields", "`points` is a list of `Point` objects. Get a sorted copy ordered by `x`, then by `y` to break ties. Call each object `p`.", POINT + "\npoints = [Point(2, 5), Point(1, 9), Point(2, 1)]", "gives the points (1, 9), (2, 1), (2, 5)", "sorted(points, key=lambda p: (p.x, p.y))", "[(p.x, p.y) for p in _] == [(1, 9), (2, 1), (2, 5)]"),
-    v("attrgetter", "`points` is a list of `Point` objects. Get a sorted copy ordered by the `x` field, using `attrgetter` instead of a lambda. Include the import.", POINTS, "gives the points with x = 1, 2, 3 in that order", 'from operator import attrgetter\nsorted(points, key=attrgetter("x"))', "[p.x for p in _] == [1, 2, 3]", {
-      explain: 'attrgetter("x") is a ready-made function that returns item.x.',
-    }),
   ]),
 
   skill("sort-indexes", 3, { explain: "Sorting the indexes by the values they point at gives the order without moving the data." }, [
