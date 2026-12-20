@@ -1,10 +1,14 @@
 # Coding Cards
 
-A lightning-fast, keyboard-driven desktop flashcard app designed for practicing Python syntax, standard library modules, and tricky language edge cases. Built with a clean, distraction-free interface inspired by Monkeytype, it helps you build muscle memory for the code you write every day.
+**Use it in your browser: [codingcards.vercel.app](https://codingcards.vercel.app)**
 
-## Get it running
+Free, no login, nothing to install. You need a real keyboard. Progress is saved in your browser; use `export progress` on the home screen to back it up or move it to another computer.
 
-Windows only. Nothing to install — no Python, no Node, no setup.
+A lightning-fast, keyboard-driven flashcard app designed for practicing Python syntax, standard library modules, and tricky language edge cases. Built with a clean, distraction-free interface inspired by Monkeytype, it helps you build muscle memory for the code you write every day.
+
+## Windows app (works offline)
+
+Prefer a desktop app? Nothing to install — no Python, no Node, no setup.
 
 1. Download **[codingcards.exe](https://github.com/Antmnguyen/Coding-Cards/releases/latest/download/codingcards.exe)** (about 100 MB).
 2. Double-click `codingcards.exe`.
@@ -20,7 +24,7 @@ To update later, download the exe again from the same link and replace the old f
 * **Smart Answer Checking:** Instant evaluation that checks strict matches, normalizes syntax, or runs your code against custom test assertions using a background Python runtime (Pyodide).
 * **Adaptive Learning Queue:** Uses a weighted scheduling system powered by your history. Cards you struggle with show up more frequently, while mastered concepts fade out to keep your practice efficient.
 * **Custom Sessions:** Filter practice by specific topics (like `heapq`, `collections`, `itertools`, or built-ins), set card limits, or challenge yourself with timed blitz modes.
-* **Offline & Portable:** Runs entirely locally as a single standalone application with no internet connection or server required.
+* **Offline & Portable:** The Windows app is a single file that needs no internet connection.
 
 ## Run from source
 
